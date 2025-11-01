@@ -40,6 +40,19 @@
           "items": {
             "type": "string"
           }
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number, optionally verified."
+        },
+        "phoneVisibility": {
+          "type": "string",
+          "description": "Controls who can see the user's phone number.",
+          "enum": [
+            "public",
+            "followers",
+            "private"
+          ]
         }
       },
       "required": [
@@ -167,7 +180,9 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com",
+      "phone"
     ]
   },
   "firestore": {
