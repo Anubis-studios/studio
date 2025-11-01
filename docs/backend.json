@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the AI Forge application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "authId": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Authentication."
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biography or description of the user."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL of the user's avatar image."
+        },
+        "subscriptionTier": {
+          "type": "string",
+          "description": "The user's current subscription level (e.g., free, pro).",
+          "format": "string"
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the user."
+        }
+      },
+      "required": [
+        "id",
+        "authId",
+        "email",
+        "displayName"
+      ]
+    },
+    "AiInfluencer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AiInfluencer",
+      "type": "object",
+      "description": "Represents an AI Influencer created by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AiInfluencer entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N AiInfluencer)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the AI Influencer."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the AI Influencer."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL of the AI Influencer's avatar image."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the AI Influencer (e.g., fitness, tech)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "description",
+        "avatarUrl"
+      ]
+    },
+    "Content": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Content",
+      "type": "object",
+      "description": "Represents a piece of content generated for an AI Influencer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Content entity."
+        },
+        "aiInfluencerId": {
+          "type": "string",
+          "description": "Reference to AiInfluencer. (Relationship: AiInfluencer 1:N Content)"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of content (e.g., text, image, video)."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL of the generated content."
+        },
+        "text": {
+          "type": "string",
+          "description": "The text of the generated content."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Date and time when the content was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "aiInfluencerId",
+        "type",
+        "createdAt"
+      ]
+    },
+    "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Project",
+      "type": "object",
+      "description": "Represents a user project such as a Telegram Bot or Mini App.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Project entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Project)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the project."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of project (e.g., Telegram Bot, Mini App)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Date and time when the project was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "type",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/userProfile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/aiInfluencers/{aiInfluencerId}",
+        "definition": {
+          "entityName": "AiInfluencer",
+          "schema": {
+            "$ref": "#/backend/entities/AiInfluencer"
+          },
+          "description": "Stores AI Influencer data. Includes denormalized 'userId' for authorization independence. Only the owning user can manage their AI Influencers.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching the Firebase Auth UID."
+            },
+            {
+              "name": "aiInfluencerId",
+              "description": "The unique ID of the AI Influencer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/aiInfluencers/{aiInfluencerId}/contents/{contentId}",
+        "definition": {
+          "entityName": "Content",
+          "schema": {
+            "$ref": "#/backend/entities/Content"
+          },
+          "description": "Stores content generated for an AI Influencer. Access is restricted to the owning user of the AI Influencer. Includes denormalized 'aiInfluencerId' and 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching the Firebase Auth UID."
+            },
+            {
+              "name": "aiInfluencerId",
+              "description": "The unique ID of the AI Influencer."
+            },
+            {
+              "name": "contentId",
+              "description": "The unique ID of the content."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Stores project data. Includes denormalized 'userId' for authorization independence. Only the owning user can manage their projects.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching the Firebase Auth UID."
+            },
+            {
+              "name": "projectId",
+              "description": "The unique ID of the project."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure security, scalability, and debuggability, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. User data and AI Influencer-related data are segregated into distinct collections to simplify security rules and enable efficient querying.\n\n*   **Authorization Independence:** Denormalization is used extensively to avoid `get()` calls in security rules. For instance, the `userId` field is included in `AiInfluencer` and `Project` documents, enabling direct rule validation without needing to fetch the user profile.\n*   **QAPs (Rules are not Filters):** Segregation into user-owned subcollections (e.g., `/users/{userId}/aiInfluencers/{aiInfluencerId}`) allows secure list operations, preventing unauthorized access to data. The path-based ownership is easily secured with rules like `allow read, write: if request.auth.uid == userId;`\n*   **Private User Data:** User profiles are stored in `/users/{userId}/userProfile` to restrict access to the owning user, using path-based ownership.\n*   **AI Influencer and Content:**  AI Influencers are stored within user-specific subcollections `/users/{userId}/aiInfluencers/{aiInfluencerId}` and the contents are stored in `/users/{userId}/aiInfluencers/{aiInfluencerId}/contents/{contentId}`. This structure ensures that only the owner can manage their AI Influencers and the generated contents.\n*   **Projects:** Projects are stored within user-specific subcollections `/users/{userId}/projects/{projectId}` to ensure that only the owner can manage their projects.\n\nThis design avoids complex rule logic by making ownership explicit in the data structure and ensures clear access control based solely on `request.auth.uid`."
+  }
+}
