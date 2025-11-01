@@ -5,11 +5,10 @@
 // It is not intended for production use.
 // TODO: Replace with your actual Firebase project configuration.
 export const firebaseConfig = {
-  apiKey: "AIza-...",
-  authDomain: "project-id.firebaseapp.com",
-  projectId: "project-id",
-  storageBucket: "project-id.appspot.com",
-  messagingSenderId: "...",
-  appId: "...",
-  measurementId: "G-..."
+  "projectId": "studio-7264308215-d7523",
+  "appId": "1:976881571467:web:bf51da0ce34c657661a68e",
+  "apiKey": "AIzaSyD9sQqi5RZp2n-evwjsj93bbdCtl5ld9i4",
+  "authDomain": "studio-7264308215-d7523.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "976881571467"
 };
