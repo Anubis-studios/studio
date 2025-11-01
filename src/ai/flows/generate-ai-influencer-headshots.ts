@@ -33,23 +33,6 @@ export async function generateAIInfluencerHeadshots(input: GenerateAIInfluencerH
   return generateAIInfluencerHeadshotsFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'generateAIInfluencerHeadshotsPrompt',
-  input: {schema: GenerateAIInfluencerHeadshotsInputSchema},
-  output: {schema: GenerateAIInfluencerHeadshotsOutputSchema},
-  prompt: `Generate an image of an AI influencer based on the following criteria:
-
-Age: {{{age}}}
-Style: {{{style}}}
-Emotion: {{{emotion}}}
-Base Image: {{media url=baseImage}}
-
-Ensure the generated image reflects the specified age, style, and emotion while maintaining the likeness of the person in the base image.
-
-Please return the generated image as a data URI.
-`,
-});
-
 const generateAIInfluencerHeadshotsFlow = ai.defineFlow(
   {
     name: 'generateAIInfluencerHeadshotsFlow',
@@ -58,19 +41,18 @@ const generateAIInfluencerHeadshotsFlow = ai.defineFlow(
   },
   async input => {
     const {media} = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001',
+      model: 'googleai/gemini-2.5-flash-image-preview',
       prompt: [
         {media: {url: input.baseImage}},
         {text: `Generate an image of an AI influencer with age: ${input.age}, style: ${input.style}, and emotion: ${input.emotion}.`},
       ],
       config: {
-        responseModalities: ['TEXT', 'IMAGE'],
+        responseModalities: ['IMAGE'],
       },
     });
 
     if (!media?.url) {
-      const {output} = await prompt(input);
-      return output!;
+      throw new Error('Image generation failed.');
     }
 
     return { generatedImage: media.url };
