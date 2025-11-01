@@ -38,6 +38,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { Button } from './ui/button';
 
 const MainSidebar = () => {
   const pathname = usePathname();
@@ -92,12 +93,12 @@ const MainSidebar = () => {
           </SidebarMenuItem>
           
           <Collapsible open={creationOpen} onOpenChange={setCreationOpen}>
-            <CollapsibleTrigger className="w-full">
-              <SidebarMenuButton variant="ghost" className="w-full justify-start text-muted-foreground/80 hover:text-foreground">
-                <Sparkles />
-                <span>Creation</span>
-                <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", creationOpen && "rotate-180")} />
-              </SidebarMenuButton>
+            <CollapsibleTrigger asChild>
+                <Button variant="ghost" className="w-full justify-start px-2 text-muted-foreground/80 hover:text-foreground">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    <span>Creation</span>
+                    <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", creationOpen && "rotate-180")} />
+                </Button>
             </CollapsibleTrigger>
             <CollapsibleContent>
               <SidebarMenuSub>
@@ -116,12 +117,12 @@ const MainSidebar = () => {
           </Collapsible>
 
           <Collapsible open={contentOpen} onOpenChange={setContentOpen}>
-            <CollapsibleTrigger className="w-full">
-               <SidebarMenuButton variant="ghost" className="w-full justify-start text-muted-foreground/80 hover:text-foreground">
-                <FileText />
-                <span>Content</span>
-                 <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", contentOpen && "rotate-180")} />
-              </SidebarMenuButton>
+             <CollapsibleTrigger asChild>
+                <Button variant="ghost" className="w-full justify-start px-2 text-muted-foreground/80 hover:text-foreground">
+                    <FileText className="mr-2 h-4 w-4" />
+                    <span>Content</span>
+                    <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", contentOpen && "rotate-180")} />
+                </Button>
             </CollapsibleTrigger>
             <CollapsibleContent>
               <SidebarMenuSub>
