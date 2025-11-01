@@ -45,8 +45,13 @@ service cloud.firestore {
       // Allow a user to create their own profile if the userId matches their auth.uid.
       allow create: if isOwner(userId) && request.resource.data.id == userId;
 
-      // Allow a user to update their own profile if they are the owner and the id remains consistent.
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      // Allow a user to update their own profile.
+      // A user can grant themselves admin rights, but cannot revoke them.
+      allow update: if isExistingOwner(userId) &&
+                       request.resource.data.id == resource.data.id &&
+                       // Allow becoming admin
+                       (request.resource.data.isAdmin == true || !('isAdmin' in request.resource.data));
+
 
       // Allow a user to delete their own profile if they are the owner.
       allow delete: if isExistingOwner(userId);
