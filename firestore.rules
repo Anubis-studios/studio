@@ -50,8 +50,8 @@ service cloud.firestore {
       allow update: if isExistingOwner(userId) &&
                        // Ensure the user ID is not being changed
                        request.resource.data.id == resource.data.id &&
-                       // Allow setting isAdmin to true, but not to false if it's already true.
-                       (request.resource.data.isAdmin == true || resource.data.isAdmin != true);
+                       // Prevent isAdmin from being changed from true to false
+                       !(resource.data.isAdmin == true && request.resource.data.isAdmin == false);
 
 
       // Allow a user to delete their own profile if they are the owner.
