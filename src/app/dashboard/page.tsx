@@ -23,7 +23,7 @@ export default function DashboardPage() {
       router.push('/');
     }
   }, [user, isUserLoading, router]);
-  
+
   useEffect(() => {
     // Generate random data only on client-side
     if (typeof window !== 'undefined' && influencers.length > 0) {
@@ -35,11 +35,11 @@ export default function DashboardPage() {
   }, [influencers]);
 
   if (isUserLoading) {
-      return (
-          <div className="flex items-center justify-center h-screen">
-              <div className="text-xl">Loading...</div>
-          </div>
-      );
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-xl">Loading...</div>
+      </div>
+    );
   }
 
   if (!user) {
@@ -93,7 +93,7 @@ export default function DashboardPage() {
                 </div>
                  <Button variant="outline" className="w-full">Manage</Button>
               </CardContent>
-            </card>
+            </Card>
           ))}
         </div>
       </main>
