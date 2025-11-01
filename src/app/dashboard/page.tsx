@@ -25,14 +25,12 @@ export default function DashboardPage() {
   }, [user, isUserLoading, router]);
 
   useEffect(() => {
-    // Generate random data only on client-side
-    if (typeof window !== 'undefined' && influencers.length > 0) {
-      const randomFollowers = influencers.map(() => (Math.random() * 10).toFixed(1));
-      const randomPosts = influencers.map(() => Math.floor(Math.random() * 100).toString());
-      setFollowers(randomFollowers);
-      setPosts(randomPosts);
-    }
-  }, [influencers]);
+    // Generate random data only on client-side after initial mount
+    const randomFollowers = influencers.map(() => (Math.random() * 10).toFixed(1));
+    const randomPosts = influencers.map(() => Math.floor(Math.random() * 100).toString());
+    setFollowers(randomFollowers);
+    setPosts(randomPosts);
+  }, []); // Empty dependency array ensures this runs once on the client after mounting
 
   if (isUserLoading) {
     return (
