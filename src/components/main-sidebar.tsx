@@ -26,7 +26,7 @@ import {
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useToast } from './ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 
 const MainSidebar = () => {
