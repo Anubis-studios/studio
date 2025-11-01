@@ -92,6 +92,13 @@ export default function SignupPage() {
               Login
             </Link>
           </div>
+           <div className="mt-6 text-center text-xs text-muted-foreground">
+            By creating an account, you agree to our{' '}
+            <Link href="/terms" className="underline hover:text-primary">
+              Terms of Service
+            </Link>
+            .
+          </div>
         </CardContent>
       </Card>
     </div>
