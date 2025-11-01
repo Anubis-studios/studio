@@ -22,6 +22,7 @@ import {
   BarChart2,
   LogOut,
   Settings,
+  CreditCard,
 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -86,6 +87,18 @@ const MainSidebar = () => {
       <SidebarFooter className="p-2">
         <SidebarSeparator />
          <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton
+                    asChild
+                    isActive={pathname === '/dashboard/credits'}
+                    tooltip={{ children: 'Credits' }}
+                >
+                    <Link href="/dashboard/credits">
+                        <CreditCard />
+                        <span>Credits</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild

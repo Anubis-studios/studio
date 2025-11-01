@@ -1,12 +1,122 @@
-import DashboardHeader from "@/components/dashboard-header";
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useFirestore, useUser } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useToast } from '@/hooks/use-toast';
+import DashboardHeader from '@/components/dashboard-header';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+const settingsSchema = z.object({
+  displayName: z.string().min(2, { message: 'Display name must be at least 2 characters.' }),
+  bio: z.string().max(160, { message: 'Bio cannot be longer than 160 characters.' }).optional(),
+});
 
 export default function SettingsPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const userProfileRef = user ? doc(firestore, 'users', user.uid, 'userProfile') : null;
+  const { data: userProfile, isLoading } = useDoc(userProfileRef);
+
+  const form = useForm<z.infer<typeof settingsSchema>>({
+    resolver: zodResolver(settingsSchema),
+    values: {
+      displayName: userProfile?.displayName || '',
+      bio: userProfile?.bio || '',
+    },
+    mode: 'onChange',
+  });
+
+  const onSubmit = (data: z.infer<typeof settingsSchema>) => {
+    if (!userProfileRef) return;
+    updateDocumentNonBlocking(userProfileRef, data);
+    toast({
+      title: 'Settings saved!',
+      description: 'Your profile has been updated.',
+    });
+  };
+
   return (
     <div className="flex flex-col h-full">
       <DashboardHeader title="Settings" />
       <main className="flex-1 p-4 md:p-6">
-        <div className="border border-dashed rounded-lg p-12 flex justify-center items-center h-full">
-          <h2 className="text-xl text-muted-foreground">Settings Page Coming Soon</h2>
+        <div className="max-w-3xl mx-auto space-y-6">
+          <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+            <CardHeader>
+              <CardTitle>Profile Settings</CardTitle>
+              <CardDescription>Manage your public profile information.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <p>Loading...</p>
+              ) : (
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="flex items-center gap-4">
+                       <Avatar className="h-20 w-20">
+                          <AvatarImage src={user?.photoURL || ''} />
+                          <AvatarFallback>{user?.displayName?.[0] || 'U'}</AvatarFallback>
+                        </Avatar>
+                        <Button type="button" variant="outline">Change Photo</Button>
+                    </div>
+                    <FormField
+                      control={form.control}
+                      name="displayName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Display Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Your Name" {...field} />
+                          </FormControl>
+                          <FormDescription>This will be your public display name.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="bio"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Bio</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Tell us a little about yourself" {...field} />
+                          </FormControl>
+                          <FormDescription>A brief description of who you are.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button type="submit">Save Changes</Button>
+                  </form>
+                </Form>
+              )}
+            </CardContent>
+          </Card>
+           <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+            <CardHeader>
+              <CardTitle>Account</CardTitle>
+              <CardDescription>Manage your account settings.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div>
+                  <h3 className="font-medium">Email</h3>
+                  <p className="text-sm text-muted-foreground">{user?.email}</p>
+                </div>
+                 <Button variant="destructive">Delete Account</Button>
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>
