@@ -9,6 +9,9 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarSeparator,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -25,12 +28,16 @@ import {
   CreditCard,
   Upload,
   MessageSquare,
+  ChevronDown,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 const MainSidebar = () => {
   const pathname = usePathname();
@@ -38,26 +45,29 @@ const MainSidebar = () => {
   const user = useUser();
   const router = useRouter();
   const { toast } = useToast();
-
+  
+  const [creationOpen, setCreationOpen] = useState(true);
+  const [contentOpen, setContentOpen] = useState(true);
 
   const handleLogout = async () => {
-    if(auth) {
+    if (auth) {
       await signOut(auth);
-      toast({title: "Logged Out", description: "You have been successfully logged out."})
+      toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
       router.push('/');
     }
   };
 
-  const menuItems = [
-    { href: '/dashboard', label: 'Home', icon: LayoutGrid },
+  const creationItems = [
     { href: '/dashboard/influencers', label: 'Influencers', icon: Users },
-    { href: '/dashboard/content', label: 'Content', icon: FileText },
+    { href: '/dashboard/agent', label: 'Agent', icon: Cpu },
+    { href: '/dashboard/bots', label: 'Bots', icon: Bot },
+    { href: '/dashboard/games', label: 'Games', icon: Gamepad2 },
+  ];
+  
+  const contentItems = [
+    { href: '/dashboard/content', label: 'Studio', icon: FileText },
     { href: '/dashboard/upload', label: 'Upload', icon: Upload },
     { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
-    { href: '/dashboard/games', label: 'Games', icon: Gamepad2 },
-    { href: '/dashboard/bots', label: 'Bots', icon: Bot },
-    { href: '/dashboard/agent', label: 'Agent', icon: Cpu },
-    { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
   ];
 
   return (
@@ -72,68 +82,116 @@ const MainSidebar = () => {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {menuItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === item.href}
-                tooltip={{ children: item.label }}
-              >
-                <Link href={item.href}>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={{ children: 'Home' }}>
+              <Link href="/dashboard">
+                <LayoutGrid />
+                <span>Home</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          
+          <Collapsible open={creationOpen} onOpenChange={setCreationOpen}>
+            <CollapsibleTrigger className="w-full">
+              <SidebarMenuButton variant="ghost" className="w-full justify-start text-muted-foreground/80 hover:text-foreground">
+                <Sparkles />
+                <span>Creation</span>
+                <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", creationOpen && "rotate-180")} />
               </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                {creationItems.map((item) => (
+                  <SidebarMenuSubItem key={item.href}>
+                    <SidebarMenuSubButton asChild isActive={pathname === item.href}>
+                      <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </Collapsible>
+
+          <Collapsible open={contentOpen} onOpenChange={setContentOpen}>
+            <CollapsibleTrigger className="w-full">
+               <SidebarMenuButton variant="ghost" className="w-full justify-start text-muted-foreground/80 hover:text-foreground">
+                <FileText />
+                <span>Content</span>
+                 <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", contentOpen && "rotate-180")} />
+              </SidebarMenuButton>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                {contentItems.map((item) => (
+                  <SidebarMenuSubItem key={item.href}>
+                    <SidebarMenuSubButton asChild isActive={pathname === item.href}>
+                      <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </Collapsible>
+          
+           <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname === '/dashboard/analytics'} tooltip={{ children: 'Analytics' }}>
+              <Link href="/dashboard/analytics">
+                <BarChart2 />
+                <span>Analytics</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2">
         <SidebarSeparator />
-         <SidebarMenu>
-            <SidebarMenuItem>
-                <SidebarMenuButton
-                    asChild
-                    isActive={pathname === '/dashboard/credits'}
-                    tooltip={{ children: 'Credits' }}
-                >
-                    <Link href="/dashboard/credits">
-                        <CreditCard />
-                        <span>Credits</span>
-                    </Link>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === '/dashboard/settings'}
-                tooltip={{ children: 'Settings' }}
-              >
-                <Link href="/dashboard/settings">
-                  <Settings />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-               <SidebarMenuButton
-                onClick={handleLogout}
-                tooltip={{ children: 'Logout' }}
-              >
-                <LogOut />
-                <span>Logout</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-         </SidebarMenu>
-         <div className="flex items-center gap-3 p-2">
-            <Avatar className="h-10 w-10">
-                <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/user/100/100"} alt={user?.displayName || "user"} />
-                <AvatarFallback>{user?.email?.[0].toUpperCase() || 'U'}</AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col">
-                <span className="font-medium">{user?.displayName || "User"}</span>
-                <span className="text-sm text-muted-foreground">{user?.email}</span>
-            </div>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/dashboard/credits'}
+              tooltip={{ children: 'Credits' }}
+            >
+              <Link href="/dashboard/credits">
+                <CreditCard />
+                <span>Credits</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/dashboard/settings'}
+              tooltip={{ children: 'Settings' }}
+            >
+              <Link href="/dashboard/settings">
+                <Settings />
+                <span>Settings</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={handleLogout} tooltip={{ children: 'Logout' }}>
+              <LogOut />
+              <span>Logout</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        <div className="flex items-center gap-3 p-2">
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={user?.photoURL || 'https://picsum.photos/seed/user/100/100'} alt={user?.displayName || 'user'} />
+            <AvatarFallback>{user?.email?.[0].toUpperCase() || 'U'}</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col">
+            <span className="font-medium">{user?.displayName || 'User'}</span>
+            <span className="text-sm text-muted-foreground">{user?.email}</span>
+          </div>
         </div>
       </SidebarFooter>
     </>
