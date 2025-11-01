@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,13 +16,28 @@ import { useToast } from '@/hooks/use-toast';
 import DashboardHeader from '@/components/dashboard-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { sendEmailVerification } from 'firebase/auth';
 
-const settingsSchema = z.object({
+const profileSchema = z.object({
   displayName: z.string().min(2, { message: 'Display name must be at least 2 characters.' }),
   bio: z.string().max(160, { message: 'Bio cannot be longer than 160 characters.' }).optional(),
 });
+
+const accountSchema = z.object({
+  phoneNumber: z.string().optional(),
+  phoneVisibility: z.enum(['public', 'followers', 'private']).default('private'),
+});
+
+type UserProfileData = {
+  displayName: string;
+  bio: string;
+  isAdmin?: boolean;
+  phoneNumber?: string;
+  phoneVisibility?: 'public' | 'followers' | 'private';
+};
+
 
 export default function SettingsPage() {
   const { user } = useUser();
@@ -33,10 +49,10 @@ export default function SettingsPage() {
     return doc(firestore, 'users', user.uid);
   }, [firestore, user?.uid]);
   
-  const { data: userProfile, isLoading } = useDoc<{displayName: string; bio: string; isAdmin?: boolean}>(userProfileRef);
+  const { data: userProfile, isLoading } = useDoc<UserProfileData>(userProfileRef);
 
-  const form = useForm<z.infer<typeof settingsSchema>>({
-    resolver: zodResolver(settingsSchema),
+  const profileForm = useForm<z.infer<typeof profileSchema>>({
+    resolver: zodResolver(profileSchema),
     values: {
       displayName: userProfile?.displayName || '',
       bio: userProfile?.bio || '',
@@ -44,12 +60,30 @@ export default function SettingsPage() {
     mode: 'onChange',
   });
 
-  const onSubmit = (data: z.infer<typeof settingsSchema>) => {
+  const accountForm = useForm<z.infer<typeof accountSchema>>({
+    resolver: zodResolver(accountSchema),
+    values: {
+      phoneNumber: userProfile?.phoneNumber || '',
+      phoneVisibility: userProfile?.phoneVisibility || 'private',
+    },
+    mode: 'onChange',
+  });
+
+  const onProfileSubmit = (data: z.infer<typeof profileSchema>) => {
     if (!userProfileRef) return;
     updateDocumentNonBlocking(userProfileRef, data);
     toast({
-      title: 'Settings saved!',
+      title: 'Profile saved!',
       description: 'Your profile has been updated.',
+    });
+  };
+  
+  const onAccountSubmit = (data: z.infer<typeof accountSchema>) => {
+    if (!userProfileRef) return;
+    updateDocumentNonBlocking(userProfileRef, data);
+    toast({
+      title: 'Account settings saved!',
+      description: 'Your account details have been updated.',
     });
   };
 
@@ -67,6 +101,24 @@ export default function SettingsPage() {
       title: 'Admin Privileges Granted',
       description: 'You now have administrative access. Please refresh the page.',
     });
+  };
+
+  const handleSendVerificationEmail = async () => {
+    if (user) {
+      try {
+        await sendEmailVerification(user);
+        toast({
+          title: 'Verification Email Sent',
+          description: 'Please check your inbox to verify your email address.',
+        });
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Error Sending Email',
+          description: error.message,
+        });
+      }
+    }
   };
 
   return (
@@ -90,8 +142,8 @@ export default function SettingsPage() {
                   {isLoading ? (
                     <p>Loading...</p>
                   ) : (
-                    <Form {...form}>
-                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <Form {...profileForm}>
+                      <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-8">
                         <div className="flex items-center gap-4">
                           <Avatar className="h-20 w-20">
                               <AvatarImage src={user?.photoURL || ''} />
@@ -100,7 +152,7 @@ export default function SettingsPage() {
                             <Button type="button" variant="outline">Change Photo</Button>
                         </div>
                         <FormField
-                          control={form.control}
+                          control={profileForm.control}
                           name="displayName"
                           render={({ field }) => (
                             <FormItem>
@@ -114,7 +166,7 @@ export default function SettingsPage() {
                           )}
                         />
                         <FormField
-                          control={form.control}
+                          control={profileForm.control}
                           name="bio"
                           render={({ field }) => (
                             <FormItem>
@@ -135,22 +187,77 @@ export default function SettingsPage() {
               </Card>
             </TabsContent>
             <TabsContent value="account">
-              <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+               <Card className="bg-card/60 backdrop-blur-xl border-border/30">
                 <CardHeader>
                   <CardTitle>Account</CardTitle>
-                  <CardDescription>Manage your account settings.</CardDescription>
+                  <CardDescription>Manage your account settings and verification.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div>
-                      <h3 className="font-medium">Email</h3>
-                      <p className="text-sm text-muted-foreground">{user?.email}</p>
+                <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                    <h3 className="font-medium">Email</h3>
+                    <div className="flex items-center gap-4">
+                        <p className="text-sm text-muted-foreground flex-1">{user?.email}</p>
+                        {user?.emailVerified ? (
+                            <span className="text-sm text-green-500">Verified</span>
+                        ) : (
+                            <Button variant="outline" size="sm" onClick={handleSendVerificationEmail}>Verify</Button>
+                        )}
                     </div>
-                    <div>
+                  </div>
+
+                  <Form {...accountForm}>
+                    <form onSubmit={accountForm.handleSubmit(onAccountSubmit)} className="space-y-6">
+                       <FormField
+                          control={accountForm.control}
+                          name="phoneNumber"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Phone Number</FormLabel>
+                              <div className="flex items-center gap-4">
+                                <FormControl>
+                                  <Input type="tel" placeholder="Your phone number" {...field} />
+                                </FormControl>
+                                <Button type="button" variant="outline" size="sm">Verify</Button>
+                              </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={accountForm.control}
+                          name="phoneVisibility"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Phone Number Visibility</FormLabel>
+                               <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select who can see your number" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="private">Private (Only You)</SelectItem>
+                                  <SelectItem value="followers">Followers Only</SelectItem>
+                                  <SelectItem value="public">Public</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormDescription>Choose who can see your phone number on your profile.</FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                         <Button type="submit">Save Account Settings</Button>
+                    </form>
+                  </Form>
+
+                  <div className="border-t pt-6 space-y-4">
+                     <div>
                         <h3 className="font-medium">Grant Admin Access (Temporary)</h3>
                         <p className="text-sm text-muted-foreground mb-2">Click this button to elevate your account to an administrator. Please remove this feature after use.</p>
                         <Button variant="outline" onClick={handleGrantAdmin}>Become Admin</Button>
                     </div>
                     <Button variant="destructive">Delete Account</Button>
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -173,3 +280,5 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+    
