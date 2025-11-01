@@ -5,8 +5,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { useFirebase } from '@/firebase/provider';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+} from 'firebase/auth';
+import { useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 const loginSchema = z.object({
@@ -15,7 +20,7 @@ const loginSchema = z.object({
 });
 
 const signupSchema = loginSchema.extend({
-    username: z.string().min(2, {message: "Username must be at least 2 characters"}),
+  username: z.string().min(2, { message: 'Username must be at least 2 characters' }),
 });
 
 type UseAuthProps = {
@@ -24,7 +29,7 @@ type UseAuthProps = {
 
 export const useAuth = ({ isLogin = true }: UseAuthProps = {}) => {
   const router = useRouter();
-  const { auth } = useFirebase();
+  const auth = useFirebaseAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
@@ -42,18 +47,18 @@ export const useAuth = ({ isLogin = true }: UseAuthProps = {}) => {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
     if (!auth) {
-        toast({
-            variant: 'destructive',
-            title: 'Authentication not ready',
-            description: 'Firebase auth is not initialized.',
-        });
-        setLoading(false);
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'Authentication not ready',
+        description: 'Firebase auth is not initialized.',
+      });
+      setLoading(false);
+      return;
     }
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, values.email, values.password);
-        toast({ title: 'Login Successful', description: "Welcome back!" });
+        toast({ title: 'Login Successful', description: 'Welcome back!' });
         router.push('/dashboard');
       } else {
         await createUserWithEmailAndPassword(auth, values.email, values.password);
@@ -71,5 +76,33 @@ export const useAuth = ({ isLogin = true }: UseAuthProps = {}) => {
     }
   };
 
-  return { form, onSubmit, loading };
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    if (!auth) {
+        toast({
+            variant: "destructive",
+            title: "Authentication not ready",
+            description: "Firebase auth is not initialized.",
+        });
+        setLoading(false);
+        return;
+    }
+    try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        toast({ title: "Login Successful", description: "Welcome!" });
+        router.push('/dashboard');
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Google Sign-In Failed",
+            description: error.message,
+        });
+    } finally {
+        setLoading(false);
+    }
+  };
+
+
+  return { form, onSubmit, loading, handleGoogleSignIn };
 };

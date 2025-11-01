@@ -23,7 +23,7 @@ import {
   LogOut,
   Settings,
 } from 'lucide-react';
-import { useFirebase } from '@/firebase/provider';
+import { useFirebaseAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from './ui/use-toast';
@@ -31,7 +31,8 @@ import { useToast } from './ui/use-toast';
 
 const MainSidebar = () => {
   const pathname = usePathname();
-  const { auth, user } = useFirebase();
+  const auth = useFirebaseAuth();
+  const user = useUser();
   const router = useRouter();
   const { toast } = useToast();
 

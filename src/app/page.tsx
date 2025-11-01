@@ -4,13 +4,12 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 export default function LoginPage() {
-  const { form, onSubmit, loading } = useAuth();
+  const { form, onSubmit, loading, handleGoogleSignIn } = useAuth();
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
@@ -70,7 +69,7 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleGoogleSignIn} disabled={loading}>
               <Icons.google className="mr-2 h-4 w-4" />
               Google
             </Button>

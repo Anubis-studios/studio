@@ -1,3 +1,5 @@
+'use client';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search, Settings, User, LogOut } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { useFirebase } from '@/firebase/provider';
+import { useFirebaseAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from './ui/use-toast';
@@ -22,7 +24,8 @@ type DashboardHeaderProps = {
 };
 
 export default function DashboardHeader({ title }: DashboardHeaderProps) {
-  const { auth, user } = useFirebase();
+  const auth = useFirebaseAuth();
+  const user = useUser();
   const router = useRouter();
   const { toast } = useToast();
 
