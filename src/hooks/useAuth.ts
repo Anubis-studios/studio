@@ -1,0 +1,75 @@
+'use client';
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useRouter } from 'next/navigation';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { useFirebase } from '@/firebase/provider';
+import { useToast } from '@/hooks/use-toast';
+
+const loginSchema = z.object({
+  email: z.string().email({ message: 'Invalid email address' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+});
+
+const signupSchema = loginSchema.extend({
+    username: z.string().min(2, {message: "Username must be at least 2 characters"}),
+});
+
+type UseAuthProps = {
+  isLogin?: boolean;
+};
+
+export const useAuth = ({ isLogin = true }: UseAuthProps = {}) => {
+  const router = useRouter();
+  const { auth } = useFirebase();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+
+  const formSchema = isLogin ? loginSchema : signupSchema;
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+      ...(isLogin ? {} : { username: '' }),
+    },
+  });
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    setLoading(true);
+    if (!auth) {
+        toast({
+            variant: 'destructive',
+            title: 'Authentication not ready',
+            description: 'Firebase auth is not initialized.',
+        });
+        setLoading(false);
+        return;
+    }
+    try {
+      if (isLogin) {
+        await signInWithEmailAndPassword(auth, values.email, values.password);
+        toast({ title: 'Login Successful', description: "Welcome back!" });
+        router.push('/dashboard');
+      } else {
+        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        toast({ title: 'Signup Successful', description: 'Your account has been created.' });
+        router.push('/dashboard');
+      }
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Failed',
+        description: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { form, onSubmit, loading };
+};

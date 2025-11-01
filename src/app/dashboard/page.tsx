@@ -1,3 +1,4 @@
+'use client';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,9 +6,43 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import DashboardHeader from '@/components/dashboard-header';
+import { useFirebase } from '@/firebase/provider';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const influencers = PlaceHolderImages;
+  const { user, loading } = useFirebase();
+  const router = useRouter();
+
+  const [followers, setFollowers] = useState<string[]>([]);
+  const [posts, setPosts] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/');
+    }
+  }, [user, loading, router]);
+  
+  useEffect(() => {
+    // Generate random data only on client-side
+    const randomFollowers = influencers.map(() => (Math.random() * 10).toFixed(1));
+    const randomPosts = influencers.map(() => (Math.random() * 100).toFixed(0));
+    setFollowers(randomFollowers);
+    setPosts(randomPosts);
+  }, [influencers]);
+
+  if (loading) {
+      return (
+          <div className="flex items-center justify-center h-screen">
+              <div className="text-xl">Loading...</div>
+          </div>
+      )
+  }
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -15,7 +50,7 @@ export default function DashboardPage() {
       <main className="flex-1 p-4 md:p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-headline">Welcome Back!</h1>
+            <h1 className="text-2xl font-headline">Welcome Back, {user.displayName || user.email}!</h1>
             <p className="text-muted-foreground">Here are your AI influencer projects.</p>
           </div>
           <Button>
@@ -25,7 +60,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {influencers.map((influencer) => (
+          {influencers.map((influencer, index) => (
             <Card key={influencer.id} className="bg-card/60 backdrop-blur-xl border-border/30 overflow-hidden">
               <CardHeader className="p-0 relative h-48">
                 <Image
@@ -43,10 +78,10 @@ export default function DashboardPage() {
               <CardContent className="p-4 space-y-4">
                 <div className="flex justify-between text-sm text-muted-foreground">
                     <div className="flex items-center gap-1">
-                        <span>Posts: <strong>{(Math.random() * 100).toFixed(0)}</strong></span>
+                        <span>Posts: <strong>{posts[index] || 0}</strong></span>
                     </div>
                     <div className="flex items-center gap-1">
-                        <span>Followers: <strong>{(Math.random() * 10).toFixed(1)}k</strong></span>
+                        <span>Followers: <strong>{followers[index] || 0}k</strong></span>
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -56,7 +91,7 @@ export default function DashboardPage() {
                 </div>
                  <Button variant="outline" className="w-full">Manage</Button>
               </CardContent>
-            </Card>
+            </card>
           ))}
         </div>
       </main>

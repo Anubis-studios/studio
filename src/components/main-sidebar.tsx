@@ -23,9 +23,26 @@ import {
   LogOut,
   Settings,
 } from 'lucide-react';
+import { useFirebase } from '@/firebase/provider';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { useToast } from './ui/use-toast';
+
 
 const MainSidebar = () => {
   const pathname = usePathname();
+  const { auth, user } = useFirebase();
+  const router = useRouter();
+  const { toast } = useToast();
+
+
+  const handleLogout = async () => {
+    if(auth) {
+      await signOut(auth);
+      toast({title: "Logged Out", description: "You have been successfully logged out."})
+      router.push('/');
+    }
+  };
 
   const menuItems = [
     { href: '/dashboard', label: 'Home', icon: LayoutGrid },
@@ -82,24 +99,22 @@ const MainSidebar = () => {
             </SidebarMenuItem>
             <SidebarMenuItem>
                <SidebarMenuButton
-                asChild
+                onClick={handleLogout}
                 tooltip={{ children: 'Logout' }}
               >
-                <Link href="/">
-                  <LogOut />
-                  <span>Logout</span>
-                </Link>
+                <LogOut />
+                <span>Logout</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
          </SidebarMenu>
          <div className="flex items-center gap-3 p-2">
             <Avatar className="h-10 w-10">
-                <AvatarImage src="https://picsum.photos/seed/user/100/100" alt="@user" />
-                <AvatarFallback>U</AvatarFallback>
+                <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/user/100/100"} alt={user?.displayName || "user"} />
+                <AvatarFallback>{user?.email?.[0].toUpperCase() || 'U'}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
-                <span className="font-medium">User</span>
-                <span className="text-sm text-muted-foreground">user@email.com</span>
+                <span className="font-medium">{user?.displayName || "User"}</span>
+                <span className="text-sm text-muted-foreground">{user?.email}</span>
             </div>
         </div>
       </SidebarFooter>
