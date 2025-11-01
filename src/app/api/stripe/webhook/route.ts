@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
 
       try {
         // Update user's credits
-        const userProfileRef = doc(firestore, `users/${userId}/userProfile`);
+        const userProfileRef = doc(firestore, 'users', userId);
         await updateDoc(userProfileRef, {
           credits: increment(creditsToAdd),
         });

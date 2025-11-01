@@ -42,7 +42,7 @@ export default function CreditsPage() {
   const { toast } = useToast();
   const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
 
-  const userProfileRef = user ? doc(firestore, 'users', user.uid, 'userProfile') : null;
+  const userProfileRef = user ? doc(firestore, 'users', user.uid) : null;
   const { data: userProfile } = useDoc(userProfileRef);
 
   const handlePurchase = async (priceId: string) => {

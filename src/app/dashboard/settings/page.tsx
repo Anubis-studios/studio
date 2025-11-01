@@ -26,7 +26,7 @@ export default function SettingsPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const userProfileRef = user ? doc(firestore, 'users', user.uid, 'userProfile') : null;
+  const userProfileRef = user ? doc(firestore, 'users', user.uid) : null;
   const { data: userProfile, isLoading } = useDoc(userProfileRef);
 
   const form = useForm<z.infer<typeof settingsSchema>>({
