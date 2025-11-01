@@ -23,6 +23,8 @@ import {
   LogOut,
   Settings,
   CreditCard,
+  Upload,
+  MessageSquare,
 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -50,6 +52,8 @@ const MainSidebar = () => {
     { href: '/dashboard', label: 'Home', icon: LayoutGrid },
     { href: '/dashboard/influencers', label: 'Influencers', icon: Users },
     { href: '/dashboard/content', label: 'Content', icon: FileText },
+    { href: '/dashboard/upload', label: 'Upload', icon: Upload },
+    { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
     { href: '/dashboard/games', label: 'Games', icon: Gamepad2 },
     { href: '/dashboard/bots', label: 'Bots', icon: Bot },
     { href: '/dashboard/agent', label: 'Agent', icon: Cpu },
