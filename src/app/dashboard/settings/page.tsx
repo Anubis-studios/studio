@@ -53,6 +53,22 @@ export default function SettingsPage() {
     });
   };
 
+  const handleGrantAdmin = () => {
+    if (!userProfileRef) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'User profile not found. Cannot grant admin privileges.',
+      });
+      return;
+    }
+    updateDocumentNonBlocking(userProfileRef, { isAdmin: true });
+    toast({
+      title: 'Admin Privileges Granted',
+      description: 'You now have administrative access. Please refresh the page.',
+    });
+  };
+
   return (
     <div className="flex flex-col h-full">
       <DashboardHeader title="Settings" />
@@ -128,6 +144,11 @@ export default function SettingsPage() {
                     <div>
                       <h3 className="font-medium">Email</h3>
                       <p className="text-sm text-muted-foreground">{user?.email}</p>
+                    </div>
+                    <div>
+                        <h3 className="font-medium">Grant Admin Access (Temporary)</h3>
+                        <p className="text-sm text-muted-foreground mb-2">Click this button to elevate your account to an administrator. Please remove this feature after use.</p>
+                        <Button variant="outline" onClick={handleGrantAdmin}>Become Admin</Button>
                     </div>
                     <Button variant="destructive">Delete Account</Button>
                 </CardContent>
