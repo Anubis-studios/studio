@@ -52,7 +52,11 @@
         "phoneVisibility": {
           "type": "string",
           "description": "Controls the privacy of the phone number.",
-          "enum": ["public", "followers", "private"]
+          "enum": [
+            "public",
+            "followers",
+            "private"
+          ]
         }
       },
       "required": [
@@ -329,5 +333,3 @@
     "reasoning": "The Firestore structure is designed to ensure security, scalability, and debuggability, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. User data and AI Influencer-related data are segregated into distinct collections to simplify security rules and enable efficient querying.\n\n*   **Authorization Independence:** Denormalization is used extensively to avoid `get()` calls in security rules. For instance, the `userId` field is included in `AiInfluencer` and `Project` documents, enabling direct rule validation without needing to fetch the user profile.\n*   **QAPs (Rules are not Filters):** Segregation into user-owned subcollections (e.g., `/users/{userId}/aiInfluencers/{aiInfluencerId}`) allows secure list operations, preventing unauthorized access to data. The path-based ownership is easily secured with rules like `allow read, write: if request.auth.uid == userId;`\n*   **Private User Data:** User profiles are stored in `/users/{userId}` to restrict access to the owning user, using path-based ownership.\n*   **AI Influencer and Content:**  AI Influencers are stored within user-specific subcollections `/users/{userId}/aiInfluencers/{aiInfluencerId}` and the contents are stored in `/users/{userId}/aiInfluencers/{aiInfluencerId}/contents/{contentId}`. This structure ensures that only the owner can manage their AI Influencers and the generated contents.\n*   **Projects:** Projects are stored within user-specific subcollections `/users/{userId}/projects/{projectId}` to ensure that only the owner can manage their projects.\n*   **Credits:** User credits are managed in two places: a `credits` field in the `UserProfile` document for easy access and a subcollection `/users/{userId}/credits/{creditId}` for a detailed transaction history. This allows for quick credit balance checks while maintaining a secure and auditable log of all credit purchases. Security rules will ensure that only the user can read their data, while a trusted backend process (like a Stripe webhook) can write new transactions."
   }
 }
-
-    
