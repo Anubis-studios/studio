@@ -93,6 +93,10 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
         toast({ title: "Login Successful", description: "Welcome!" });
         router.push('/dashboard');
     } catch (error: any) {
+        // Don't show an error toast if the user closes the popup
+        if (error.code === 'auth/popup-closed-by-user') {
+            return;
+        }
         toast({
             variant: "destructive",
             title: "Google Sign-In Failed",
