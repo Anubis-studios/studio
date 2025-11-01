@@ -48,8 +48,6 @@ service cloud.firestore {
       // Allow a user to update their own profile.
       // A user can grant themselves admin rights, but cannot revoke them once set.
       allow update: if isExistingOwner(userId) &&
-                       // Ensure the user ID is not being changed
-                       request.resource.data.id == resource.data.id &&
                        // Prevent isAdmin from being changed from true to false
                        !(resource.data.isAdmin == true && request.resource.data.isAdmin == false);
 
