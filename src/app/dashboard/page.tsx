@@ -6,13 +6,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import DashboardHeader from '@/components/dashboard-header';
-import { useFirebase } from '@/firebase/provider';
+import { useUser } from '@/firebase';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const influencers = PlaceHolderImages;
-  const { user, isUserLoading } = useFirebase();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
 
   const [followers, setFollowers] = useState<string[]>([]);
@@ -26,7 +26,7 @@ export default function DashboardPage() {
   
   useEffect(() => {
     // Generate random data only on client-side
-    if (influencers.length > 0) {
+    if (typeof window !== 'undefined' && influencers.length > 0) {
       const randomFollowers = influencers.map(() => (Math.random() * 10).toFixed(1));
       const randomPosts = influencers.map(() => Math.floor(Math.random() * 100).toString());
       setFollowers(randomFollowers);
@@ -39,7 +39,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-center h-screen">
               <div className="text-xl">Loading...</div>
           </div>
-      )
+      );
   }
 
   if (!user) {
