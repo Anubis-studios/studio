@@ -62,12 +62,6 @@ export function useCollection<T = any>(
   const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
-    // This developer-experience feature is designed to prevent infinite loops by throwing an
-    // error if the query/reference is not memoized.
-    if(memoizedTargetRefOrQuery && !memoizedTargetRefOrQuery.__memo) {
-      throw new Error('useCollection: The query or reference passed to this hook must be memoized with useMemoFirebase() to prevent infinite render loops.');
-    }
-
     if (!memoizedTargetRefOrQuery) {
       setData(null);
       setIsLoading(false);
@@ -113,6 +107,8 @@ export function useCollection<T = any>(
 
     return () => unsubscribe();
   }, [memoizedTargetRefOrQuery]); // Re-run if the target query/reference changes.
-
+  if(memoizedTargetRefOrQuery && !memoizedTargetRefOrQuery.__memo) {
+    throw new Error(memoizedTargetRefOrQuery + ' was not properly memoized using useMemoFirebase');
+  }
   return { data, isLoading, error };
 }

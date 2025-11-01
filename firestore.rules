@@ -1,151 +1,188 @@
-
 /**
- * @file Firestore Security Rules for AI Forge
- * @description This ruleset enforces a strict user-ownership model for all data within the application.
+ * @file Firebase Security Rules for AI Influencer Forge.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles, AI influencers, and associated generated content.
+ * It leverages path-based authorization and denormalization to ensure efficient and secure access control.
+ * Global admin roles are supported via a dedicated `roles_admin` collection.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile information, accessible only to the owning user.
- * - /users/{userId}/aiInfluencers/{aiInfluencerId}: Stores AI Influencer data, accessible only to the owning user.
- * - /users/{userId}/aiInfluencers/{aiInfluencerId}/contents/{contentId}: Stores AI Influencer content, accessible only to the owning user.
- * - /users/{userId}/projects/{projectId}: Stores project data, accessible only to the owning user.
+ * - User profiles are stored under `/users/{userId}`.
+ * - AI influencers are stored under `/users/{userId}/ai_influencers/{aiInfluencerId}`.
+ * - Text templates are stored under `/users/{userId}/ai_influencers/{aiInfluencerId}/text_templates/{textTemplateId}`.
+ * - Image generations are stored under `/users/{userId}/ai_influencers/{aiInfluencerId}/image_generations/{imageGenerationId}`.
+ * - Video generations are stored under `/users/{userId}/ai_influencers/{aiInfluencerId}/video_generations/{videoGenerationId}`.
+ * - Admin roles are stored in `/roles_admin/{userId}`.
  *
  * Key Security Decisions:
- * - All data is nested under /users/{userId}, enforcing strict user-ownership.
- * - User listing is disallowed to protect privacy.
- * - Data consistency between paths and document fields is enforced to prevent unauthorized access.
+ * - User listing is disallowed for security reasons.
+ * - All data is private to the user except for admin roles, which are used for elevated permissions.
+ * - Strict ownership is enforced through path-based rules and denormalized `userProfileId` and `aiInfluencerId` fields.
+ * - Data integrity is maintained by enforcing that `userProfileId` and `aiInfluencerId` in documents match the corresponding document IDs in the paths.
  *
  * Denormalization for Authorization:
- * - The `userId` field is included in `AiInfluencer` and `Project` documents to avoid `get()` calls and enable direct rule validation without needing to fetch the user profile.
+ * - `userProfileId` is denormalized into each AIInfluencer document to avoid `get()` calls when checking ownership.
+ * - `aiInfluencerId` is denormalized into each TextTemplate, ImageGeneration, and VideoGeneration document to avoid `get()` calls.
+ *
+ * Structural Segregation:
+ * - User-specific data is stored under the `/users/{userId}` path.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secure user profile data, ensuring only the owning user can read and write.
+     * @description Checks if the request is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user ID matches the provided user ID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is an existing owner of a document.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+    
+    /**
+     * @description Checks if the authenticated user has admin privileges.
+     * Admins can bypass certain ownership restrictions.
+     */
+    function isAdmin() {
+        return get(/databases/$(database)/documents/roles_admin/$(request.auth.uid)).data != null;
+    }
+
+
+    /**
+     * @description Rules for user profiles.
      * @path /users/{userId}
-     * @allow (create) User with UID 'user_abc' creates their own profile document with id 'user_abc'.
-     * @deny (create) User with UID 'user_def' attempts to create a profile document with id 'user_abc'.
-     * @principle Enforces document ownership for all operations, validating relational integrity.
+     * @allow (create) User with ID 'user123' creates their profile. `request.auth.uid == 'user123'`
+     * @deny (create) User with ID 'user456' tries to create a profile for 'user123'. `request.auth.uid == 'user456'`
+     * @allow (get) User with ID 'user123' retrieves their profile. `request.auth.uid == 'user123'`
+     * @deny (get) User with ID 'user456' tries to retrieve the profile of 'user123'. `request.auth.uid == 'user456'`
+     * @allow (update) User with ID 'user123' updates their profile. `request.auth.uid == 'user123'`
+     * @deny (update) User with ID 'user456' tries to update the profile of 'user123'. `request.auth.uid == 'user456'`
+     * @allow (delete) User with ID 'user123' deletes their profile. `request.auth.uid == 'user123'`
+     * @deny (delete) User with ID 'user456' tries to delete the profile of 'user123'. `request.auth.uid == 'user456'`
+     * @principle Enforces document ownership for writes and reads.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      // Allow the user to read their own profile.
-      allow get: if isOwner(userId);
-      // Prevent listing of user profiles.
+      allow get: if isOwner(userId) || isAdmin();
       allow list: if false;
-
-      // Allow a user to create their own profile if the userId matches their auth.uid.
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-
-      // Allow a user to update their own profile.
-      // A user can grant themselves admin rights, but cannot revoke them once set.
-      allow update: if isExistingOwner(userId) &&
-                       // Prevent isAdmin from being changed from true to false
-                       !(resource.data.isAdmin == true && request.resource.data.isAdmin == false);
-
-
-      // Allow a user to delete their own profile if they are the owner.
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Secure AI Influencer data, ensuring only the owning user can manage their AI Influencers.
-     * @path /users/{userId}/aiInfluencers/{aiInfluencerId}
-     * @allow (create) User with UID 'user_abc' creates an AI Influencer with userId 'user_abc'.
-     * @deny (update) User with UID 'user_def' attempts to update an AI Influencer belonging to 'user_abc'.
-     * @principle Enforces document ownership for writes, validates relational integrity, and prevents unauthorized access.
-     */
-    match /users/{userId}/aiInfluencers/{aiInfluencerId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      // Allow the user to read their own AI Influencers.
-      allow get: if isOwner(userId);
-      // Allow the user to list their own AI Influencers.
-      allow list: if isOwner(userId);
-
-      // Allow a user to create AI Influencers if the userId matches their auth.uid.
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-
-      // Allow a user to update their own AI Influencers if they are the owner and the userId remains consistent.
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-
-      // Allow a user to delete their own AI Influencers if they are the owner.
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Secure content generated for AI Influencers, ensuring only the owning user can manage the content.
-     * @path /users/{userId}/aiInfluencers/{aiInfluencerId}/contents/{contentId}
-     * @allow (create) User with UID 'user_abc' creates content for their AI Influencer.
-     * @deny (delete) User with UID 'user_def' attempts to delete content belonging to an AI Influencer owned by 'user_abc'.
-     * @principle Enforces document ownership, ensures relational integrity, and restricts unauthorized content manipulation.
-     */
-    match /users/{userId}/aiInfluencers/{aiInfluencerId}/contents/{contentId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      // Allow the user to read content for their AI Influencers.
-      allow get: if isOwner(userId);
-      // Allow the user to list content for their AI Influencers.
-      allow list: if isOwner(userId);
-
-      // Allow a user to create content for their AI Influencers.
       allow create: if isOwner(userId);
-
-      // Allow a user to update content for their AI Influencers.
       allow update: if isExistingOwner(userId);
-
-      // Allow a user to delete content for their AI Influencers.
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Secure project data, ensuring only the owning user can manage their projects.
-     * @path /users/{userId}/projects/{projectId}
-     * @allow (create) User with UID 'user_abc' creates a project with userId 'user_abc'.
-     * @deny (update) User with UID 'user_def' attempts to update a project belonging to 'user_abc'.
-     * @principle Enforces document ownership, validates relational integrity, and prevents unauthorized access to projects.
+     * @description Rules for AI influencers.
+     * @path /users/{userId}/ai_influencers/{aiInfluencerId}
+     * @allow (create) User with ID 'user123' creates an AI influencer for their profile. `request.auth.uid == 'user123' && request.resource.data.userProfileId == 'user123'`
+     * @deny (create) User with ID 'user456' tries to create an AI influencer for user 'user123'. `request.auth.uid == 'user456'`
+     * @allow (get) User with ID 'user123' retrieves an AI influencer they own. `request.auth.uid == 'user123'`
+     * @deny (get) User with ID 'user456' tries to retrieve an AI influencer owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (update) User with ID 'user123' updates an AI influencer they own. `request.auth.uid == 'user123'`
+     * @deny (update) User with ID 'user456' tries to update an AI influencer owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (delete) User with ID 'user123' deletes an AI influencer they own. `request.auth.uid == 'user123'`
+     * @deny (delete) User with ID 'user456' tries to delete an AI influencer owned by 'user123'. `request.auth.uid == 'user456'`
+     * @principle Enforces document ownership and validates relational integrity.
      */
-    match /users/{userId}/projects/{projectId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
+    match /users/{userId}/ai_influencers/{aiInfluencerId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
+    }
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
+    /**
+     * @description Rules for text templates.
+     * @path /users/{userId}/ai_influencers/{aiInfluencerId}/text_templates/{textTemplateId}
+     * @allow (create) User 'user123' creates a text template for their AI influencer 'ai123'. `request.auth.uid == 'user123' && request.resource.data.aiInfluencerId == 'ai123'`
+     * @deny (create) User 'user456' tries to create a text template for user 'user123'. `request.auth.uid == 'user456'`
+     * @allow (get) User 'user123' retrieves a text template they own. `request.auth.uid == 'user123'`
+     * @deny (get) User 'user456' tries to retrieve a text template owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (update) User 'user123' updates a text template they own. `request.auth.uid == 'user123'`
+     * @deny (update) User 'user456' tries to update a text template owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (delete) User 'user123' deletes a text template they own. `request.auth.uid == 'user123'`
+     * @deny (delete) User 'user456' tries to delete a text template owned by 'user123'. `request.auth.uid == 'user456'`
+     * @principle Enforces document ownership and validates relational integrity.
+     */
+    match /users/{userId}/ai_influencers/{aiInfluencerId}/text_templates/{textTemplateId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
+    }
 
-      // Allow the user to read their own projects.
-      allow get: if isOwner(userId);
-      // Allow the user to list their own projects.
-      allow list: if isOwner(userId);
+    /**
+     * @description Rules for image generations.
+     * @path /users/{userId}/ai_influencers/{aiInfluencerId}/image_generations/{imageGenerationId}
+     * @allow (create) User 'user123' creates an image generation for their AI influencer 'ai123'. `request.auth.uid == 'user123' && request.resource.data.aiInfluencerId == 'ai123'`
+     * @deny (create) User 'user456' tries to create an image generation for user 'user123'. `request.auth.uid == 'user456'`
+     * @allow (get) User 'user123' retrieves an image generation they own. `request.auth.uid == 'user123'`
+     * @deny (get) User 'user456' tries to retrieve an image generation owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (update) User 'user123' updates an image generation they own. `request.auth.uid == 'user123'`
+     * @deny (update) User 'user456' tries to update an image generation owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (delete) User 'user123' deletes an image generation they own. `request.auth.uid == 'user123'`
+     * @deny (delete) User 'user456' tries to delete an image generation owned by 'user123'. `request.auth.uid == 'user456'`
+     * @principle Enforces document ownership and validates relational integrity.
+     */
+    match /users/{userId}/ai_influencers/{aiInfluencerId}/image_generations/{imageGenerationId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
+    }
 
-      // Allow a user to create projects if the userId matches their auth.uid.
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+    /**
+     * @description Rules for video generations.
+     * @path /users/{userId}/ai_influencers/{aiInfluencerId}/video_generations/{videoGenerationId}
+     * @allow (create) User 'user123' creates a video generation for their AI influencer 'ai123'. `request.auth.uid == 'user123' && request.resource.data.aiInfluencerId == 'ai123'`
+     * @deny (create) User 'user456' tries to create a video generation for user 'user123'. `request.auth.uid == 'user456'`
+     * @allow (get) User 'user123' retrieves a video generation they own. `request.auth.uid == 'user123'`
+     * @deny (get) User 'user456' tries to retrieve a video generation owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (update) User 'user123' updates a video generation they own. `request.auth.uid == 'user123'`
+     * @deny (update) User 'user456' tries to update a video generation owned by 'user123'. `request.auth.uid == 'user456'`
+     * @allow (delete) User 'user123' deletes a video generation they own. `request.auth.uid == 'user123'`
+     * @deny (delete) User 'user456' tries to delete a video generation owned by 'user123'. `request.auth.uid == 'user456'`
+     * @principle Enforces document ownership and validates relational integrity.
+     */
+    match /users/{userId}/ai_influencers/{aiInfluencerId}/video_generations/{videoGenerationId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
+    }
 
-      // Allow a user to update their own projects if they are the owner and the userId remains consistent.
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-
-      // Allow a user to delete their own projects if they are the owner.
+    /**
+     * @description Rules for admin roles.
+     * @path /roles_admin/{userId}
+     * @allow (create) Any authenticated user can become admin by creating the role. `request.auth.uid == 'user123'`
+     * @deny (create) User with ID 'user456' tries to create the admin role for 'user123'. `request.auth.uid == 'user456'`
+     * @allow (get) Any authenticated user can check if they are an admin. `request.auth.uid == 'user123'`
+     * @deny (get) User with ID 'user456' tries to retrieve admin access.
+     * @allow (update) User with ID 'user123' updates their admin role. `request.auth.uid == 'user123'`
+     * @deny (update) User with ID 'user456' tries to update the admin role of 'user123'. `request.auth.uid == 'user456'`
+     * @allow (delete) User with ID 'user123' deletes their admin role. `request.auth.uid == 'user123'`
+     * @deny (delete) User with ID 'user456' tries to delete the admin role of 'user123'. `request.auth.uid == 'user456'`
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
   }

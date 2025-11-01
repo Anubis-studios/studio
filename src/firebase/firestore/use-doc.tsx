@@ -39,7 +39,7 @@ export interface UseDocResult<T> {
  * @returns {UseDocResult<T>} Object with data, isLoading, error.
  */
 export function useDoc<T = any>(
-  memoizedDocRef: (DocumentReference<DocumentData> & {__memo?: boolean}) | null | undefined,
+  memoizedDocRef: DocumentReference<DocumentData> | null | undefined,
 ): UseDocResult<T> {
   type StateDataType = WithId<T> | null;
 
@@ -48,12 +48,6 @@ export function useDoc<T = any>(
   const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
-    // This developer-experience feature is designed to prevent infinite loops by throwing an
-    // error if the query/reference is not memoized.
-    if(memoizedDocRef && !memoizedDocRef.__memo) {
-      throw new Error('useDoc: The document reference passed to this hook must be memoized with useMemoFirebase() to prevent infinite render loops.');
-    }
-
     if (!memoizedDocRef) {
       setData(null);
       setIsLoading(false);
@@ -63,26 +57,18 @@ export function useDoc<T = any>(
 
     setIsLoading(true);
     setError(null);
+    // Optional: setData(null); // Clear previous data instantly
 
     const unsubscribe = onSnapshot(
       memoizedDocRef,
       (snapshot: DocumentSnapshot<DocumentData>) => {
-        let newData: StateDataType;
         if (snapshot.exists()) {
-          newData = { ...(snapshot.data() as T), id: snapshot.id };
+          setData({ ...(snapshot.data() as T), id: snapshot.id });
         } else {
-          newData = null;
+          // Document does not exist
+          setData(null);
         }
-
-        // Only update state if the data has actually changed to prevent loops
-        setData(currentData => {
-          if (JSON.stringify(currentData) !== JSON.stringify(newData)) {
-            return newData;
-          }
-          return currentData;
-        });
-
-        setError(null);
+        setError(null); // Clear any previous error on successful snapshot (even if doc doesn't exist)
         setIsLoading(false);
       },
       (error: FirestoreError) => {
