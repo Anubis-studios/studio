@@ -30,6 +30,7 @@ import {
   MessageSquare,
   ChevronDown,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -49,6 +50,7 @@ const MainSidebar = () => {
   
   const [creationOpen, setCreationOpen] = useState(true);
   const [contentOpen, setContentOpen] = useState(true);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
 
   const handleLogout = async () => {
     if (auth) {
@@ -69,6 +71,11 @@ const MainSidebar = () => {
     { href: '/dashboard/content', label: 'Studio', icon: FileText },
     { href: '/dashboard/upload', label: 'Upload', icon: Upload },
     { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
+  ];
+
+  const analyticsItems = [
+    { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
+    { href: '/dashboard/ai-tools', label: 'AI Tools', icon: Wand2 },
   ];
 
   return (
@@ -140,14 +147,29 @@ const MainSidebar = () => {
             </CollapsibleContent>
           </Collapsible>
           
-           <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname === '/dashboard/analytics'} tooltip={{ children: 'Analytics' }}>
-              <Link href="/dashboard/analytics">
-                <BarChart2 />
+           <Collapsible open={analyticsOpen} onOpenChange={setAnalyticsOpen}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full justify-start px-2 text-muted-foreground/80 hover:text-foreground">
+                <BarChart2 className="mr-2 h-4 w-4" />
                 <span>Analytics</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+                <ChevronDown className={cn('ml-auto h-4 w-4 transition-transform', analyticsOpen && 'rotate-180')} />
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                {analyticsItems.map(item => (
+                  <SidebarMenuSubItem key={item.href}>
+                    <SidebarMenuSubButton asChild isActive={pathname === item.href}>
+                      <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </Collapsible>
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2">
