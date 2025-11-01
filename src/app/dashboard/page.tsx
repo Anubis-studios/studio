@@ -12,27 +12,29 @@ import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const influencers = PlaceHolderImages;
-  const { user, loading } = useFirebase();
+  const { user, isUserLoading } = useFirebase();
   const router = useRouter();
 
   const [followers, setFollowers] = useState<string[]>([]);
   const [posts, setPosts] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!isUserLoading && !user) {
       router.push('/');
     }
-  }, [user, loading, router]);
+  }, [user, isUserLoading, router]);
   
   useEffect(() => {
     // Generate random data only on client-side
-    const randomFollowers = influencers.map(() => (Math.random() * 10).toFixed(1));
-    const randomPosts = influencers.map(() => (Math.random() * 100).toFixed(0));
-    setFollowers(randomFollowers);
-    setPosts(randomPosts);
+    if (influencers.length > 0) {
+      const randomFollowers = influencers.map(() => (Math.random() * 10).toFixed(1));
+      const randomPosts = influencers.map(() => Math.floor(Math.random() * 100).toString());
+      setFollowers(randomFollowers);
+      setPosts(randomPosts);
+    }
   }, [influencers]);
 
-  if (loading) {
+  if (isUserLoading) {
       return (
           <div className="flex items-center justify-center h-screen">
               <div className="text-xl">Loading...</div>
