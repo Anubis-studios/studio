@@ -33,7 +33,7 @@ export default function SettingsPage() {
     return doc(firestore, 'users', user.uid);
   }, [firestore, user?.uid]);
   
-  const { data: userProfile, isLoading } = useDoc(userProfileRef);
+  const { data: userProfile, isLoading } = useDoc<{displayName: string; bio: string; isAdmin?: boolean}>(userProfileRef);
 
   const form = useForm<z.infer<typeof settingsSchema>>({
     resolver: zodResolver(settingsSchema),
@@ -59,10 +59,10 @@ export default function SettingsPage() {
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-3xl mx-auto">
           <Tabs defaultValue="profile">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className={`grid w-full ${userProfile?.isAdmin ? 'grid-cols-3' : 'grid-cols-2'}`}>
               <TabsTrigger value="profile">Profile</TabsTrigger>
               <TabsTrigger value="account">Account</TabsTrigger>
-              <TabsTrigger value="admin">Admin</TabsTrigger>
+              {userProfile?.isAdmin && <TabsTrigger value="admin">Admin</TabsTrigger>}
             </TabsList>
             <TabsContent value="profile">
               <Card className="bg-card/60 backdrop-blur-xl border-border/30">
@@ -133,17 +133,19 @@ export default function SettingsPage() {
                 </CardContent>
               </Card>
             </TabsContent>
-            <TabsContent value="admin">
-               <Card className="bg-card/60 backdrop-blur-xl border-border/30">
-                <CardHeader>
-                  <CardTitle>Admin Portal</CardTitle>
-                  <CardDescription>Exclusive access for administrators.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-muted-foreground">Admin login and management features coming soon.</p>
-                </CardContent>
-              </Card>
-            </TabsContent>
+            {userProfile?.isAdmin && (
+              <TabsContent value="admin">
+                 <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+                  <CardHeader>
+                    <CardTitle>Admin Portal</CardTitle>
+                    <CardDescription>Exclusive access for administrators.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <p className="text-muted-foreground">Admin login and management features coming soon.</p>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            )}
           </Tabs>
         </div>
       </main>
