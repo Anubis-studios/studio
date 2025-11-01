@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, CreditCard, Zap } from 'lucide-react';
 import DashboardHeader from '@/components/dashboard-header';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { createStripeCheckoutSession } from '@/app/actions/stripe';
@@ -42,7 +42,11 @@ export default function CreditsPage() {
   const { toast } = useToast();
   const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
 
-  const userProfileRef = user ? doc(firestore, 'users', user.uid) : null;
+  const userProfileRef = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user?.uid]);
+
   const { data: userProfile } = useDoc(userProfileRef);
 
   const handlePurchase = async (priceId: string) => {
