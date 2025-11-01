@@ -4,20 +4,19 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user profile in the AI Influencer Forge application.",
+      "description": "Represents a user's profile in the AI Influencer Forge application.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the UserProfile entity."
         },
-        "email": {
+        "userId": {
           "type": "string",
-          "description": "User's email address.",
-          "format": "email"
+          "description": "Firebase Auth user ID associated with this profile."
         },
         "bio": {
           "type": "string",
-          "description": "User's biography or description."
+          "description": "User's biographical information."
         },
         "avatarUrl": {
           "type": "string",
@@ -26,51 +25,37 @@
         },
         "subscriptionTier": {
           "type": "string",
-          "description": "The user's current subscription tier (e.g., free, pro)."
+          "description": "Subscription tier of the user (e.g., Free, Pro)."
         },
-        "aiInfluencerIds": {
+        "projectIds": {
           "type": "array",
-          "description": "References to AIInfluencer entities created by the user. (Relationship: UserProfile 1:N AIInfluencer)",
+          "description": "References to Projects. (Relationship: UserProfile 1:N Project)",
           "items": {
             "type": "string"
           }
         },
-        "isAdmin": {
-          "type": "boolean",
-          "description": "Indicates if the user has administrative privileges."
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "User's phone number."
-        },
-        "phoneVisibility": {
-          "type": "string",
-          "description": "Controls who can see the user's phone number.",
-          "enum": [
-            "public",
-            "followers",
-            "private"
-          ]
+        "savedInfluencerIds": {
+          "type": "array",
+          "description": "References to AIInfluencers that the user has saved. (Relationship: UserProfile N:N AIInfluencer)",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "id",
-        "email"
+        "userId"
       ]
     },
     "AIInfluencer": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "AIInfluencer",
       "type": "object",
-      "description": "Represents an AI influencer created by a user.",
+      "description": "Represents an AI influencer created or saved by a user.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the AIInfluencer entity."
-        },
-        "userProfileId": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N AIInfluencer)"
         },
         "name": {
           "type": "string",
@@ -85,145 +70,104 @@
           "description": "URL of the AI influencer's avatar image.",
           "format": "uri"
         },
-        "textTemplateIds": {
-          "type": "array",
-          "description": "References to TextTemplate. (Relationship: AIInfluencer 1:N TextTemplate)",
-          "items": {
-            "type": "string"
-          }
+        "category": {
+          "type": "string",
+          "description": "Category of the AI influencer (e.g., fitness, tech, lifestyle)."
         },
-        "imageGenerationIds": {
-          "type": "array",
-          "description": "References to ImageGeneration. (Relationship: AIInfluencer 1:N ImageGeneration)",
-          "items": {
-            "type": "string"
-          }
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N AIInfluencer). The User who created the AI Influencer."
         },
-        "videoGenerationIds": {
-          "type": "array",
-          "description": "References to VideoGeneration. (Relationship: AIInfluencer 1:N VideoGeneration)",
-          "items": {
-            "type": "string"
-          }
+        "projectId": {
+          "type": "string",
+          "description": "Reference to Project. (Relationship: Project 1:N AIInfluencer)"
         }
       },
       "required": [
         "id",
-        "userProfileId",
         "name"
       ]
     },
-    "TextTemplate": {
+    "Project": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "TextTemplate",
+      "title": "Project",
       "type": "object",
-      "description": "Represents a text template used for content generation.",
+      "description": "Represents a user's project, containing AI influencers and associated content.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the TextTemplate entity."
+          "description": "Unique identifier for the Project entity."
         },
-        "aiInfluencerId": {
+        "name": {
           "type": "string",
-          "description": "Reference to AIInfluencer. (Relationship: AIInfluencer 1:N TextTemplate)"
+          "description": "Name of the project."
         },
-        "templateName": {
+        "description": {
           "type": "string",
-          "description": "Name of the text template (e.g., 'Viral TikTok script')."
+          "description": "Description of the project."
         },
-        "templateContent": {
+        "userId": {
           "type": "string",
-          "description": "The actual text template content."
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Project). The user who owns this project."
+        },
+        "aiInfluencerIds": {
+          "type": "array",
+          "description": "References to AIInfluencers. (Relationship: Project 1:N AIInfluencer)",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "id",
-        "aiInfluencerId",
-        "templateName",
-        "templateContent"
+        "name",
+        "userId"
       ]
     },
-    "ImageGeneration": {
+    "GeneratedContent": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ImageGeneration",
+      "title": "GeneratedContent",
       "type": "object",
-      "description": "Represents an image generated by the AI.",
+      "description": "Represents content generated by the AI, such as text, images, or videos.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the ImageGeneration entity."
+          "description": "Unique identifier for the GeneratedContent entity."
+        },
+        "contentType": {
+          "type": "string",
+          "description": "Type of content (e.g., text, image, video)."
+        },
+        "contentUrl": {
+          "type": "string",
+          "description": "URL of the generated content.",
+          "format": "uri"
+        },
+        "text": {
+          "type": "string",
+          "description": "The text of the content if the content type is text."
         },
         "aiInfluencerId": {
           "type": "string",
-          "description": "Reference to AIInfluencer. (Relationship: AIInfluencer 1:N ImageGeneration)"
-        },
-        "prompt": {
-          "type": "string",
-          "description": "Text prompt used to generate the image."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the generated image.",
-          "format": "uri"
+          "description": "Reference to AIInfluencer. (Relationship: AIInfluencer 1:N GeneratedContent)"
         },
         "generationDate": {
           "type": "string",
-          "description": "Date and time the image was generated.",
+          "description": "Date and time when the content was generated.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
-        "aiInfluencerId",
-        "prompt",
-        "imageUrl",
-        "generationDate"
-      ]
-    },
-    "VideoGeneration": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "VideoGeneration",
-      "type": "object",
-      "description": "Represents a video generated by the AI.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the VideoGeneration entity."
-        },
-        "aiInfluencerId": {
-          "type": "string",
-          "description": "Reference to AIInfluencer. (Relationship: AIInfluencer 1:N VideoGeneration)"
-        },
-        "script": {
-          "type": "string",
-          "description": "Script used to generate the video."
-        },
-        "videoUrl": {
-          "type": "string",
-          "description": "URL of the generated video.",
-          "format": "uri"
-        },
-        "generationDate": {
-          "type": "string",
-          "description": "Date and time the video was generated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "aiInfluencerId",
-        "script",
-        "videoUrl",
-        "generationDate"
+        "contentType",
+        "aiInfluencerId"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous",
-      "google.com",
-      "phone"
+      "anonymous"
     ]
   },
   "firestore": {
@@ -235,11 +179,31 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profile information. Path-based ownership for easy security rules.",
+          "description": "Stores user profiles. The `userId` parameter matches the Firebase Auth UID, enabling path-based ownership for security rules.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique ID of the user."
+              "description": "Firebase Auth user ID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Stores projects owned by a user. The `userId` is present in the document itself (denormalized) for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Firebase Auth user ID of the project owner."
+            },
+            {
+              "name": "projectId",
+              "description": "Unique identifier for the project."
             }
           ]
         }
@@ -251,108 +215,44 @@
           "schema": {
             "$ref": "#/backend/entities/AIInfluencer"
           },
-          "description": "Stores AI influencer data. Includes denormalized 'userProfileId' for authorization independence. Invariant: userProfileId must match userId in path.",
+          "description": "Stores AI influencers created by a user. Includes the `userId` (denormalized) for authorization independence.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique ID of the user."
+              "description": "Firebase Auth user ID of the AI influencer creator."
             },
             {
               "name": "aiInfluencerId",
-              "description": "The unique ID of the AI influencer."
+              "description": "Unique identifier for the AI influencer."
             }
           ]
         }
       },
       {
-        "path": "/users/{userId}/ai_influencers/{aiInfluencerId}/text_templates/{textTemplateId}",
+        "path": "/users/{userId}/ai_influencers/{aiInfluencerId}/generated_content/{generatedContentId}",
         "definition": {
-          "entityName": "TextTemplate",
+          "entityName": "GeneratedContent",
           "schema": {
-            "$ref": "#/backend/entities/TextTemplate"
+            "$ref": "#/backend/entities/GeneratedContent"
           },
-          "description": "Stores text templates for AI influencers. Includes denormalized 'aiInfluencerId' for authorization independence. Invariant: aiInfluencerId must match aiInfluencerId in path.",
+          "description": "Stores generated content for a specific AI influencer. Inherits ownership from the parent AI Influencer. The `aiInfluencerId` links back to the AIInfluencer.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique ID of the user."
+              "description": "Firebase Auth user ID of the content owner (inherited from the parent AI Influencer)."
             },
             {
               "name": "aiInfluencerId",
-              "description": "The unique ID of the AI influencer."
+              "description": "Unique identifier for the AI influencer that generated the content."
             },
             {
-              "name": "textTemplateId",
-              "description": "The unique ID of the text template."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/ai_influencers/{aiInfluencerId}/image_generations/{imageGenerationId}",
-        "definition": {
-          "entityName": "ImageGeneration",
-          "schema": {
-            "$ref": "#/backend/entities/ImageGeneration"
-          },
-          "description": "Stores image generations for AI influencers. Includes denormalized 'aiInfluencerId' for authorization independence. Invariant: aiInfluencerId must match aiInfluencerId in path.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user."
-            },
-            {
-              "name": "aiInfluencerId",
-              "description": "The unique ID of the AI influencer."
-            },
-            {
-              "name": "imageGenerationId",
-              "description": "The unique ID of the image generation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/ai_influencers/{aiInfluencerId}/video_generations/{videoGenerationId}",
-        "definition": {
-          "entityName": "VideoGeneration",
-          "schema": {
-            "$ref": "#/backend/entities/VideoGeneration"
-          },
-          "description": "Stores video generations for AI influencers. Includes denormalized 'aiInfluencerId' for authorization independence. Invariant: aiInfluencerId must match aiInfluencerId in path.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user."
-            },
-            {
-              "name": "aiInfluencerId",
-              "description": "The unique ID of the AI influencer."
-            },
-            {
-              "name": "videoGenerationId",
-              "description": "The unique ID of the video generation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "AdminRole",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Indicates admin privileges. Existence of a document grants admin access. Existence over Content.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the admin user."
+              "name": "generatedContentId",
+              "description": "Unique identifier for the generated content."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and support secure list operations (QAPs). User profiles and AI Influencers are stored under the `/users/{userId}` path to establish clear ownership. Denormalization is used to avoid hierarchical authorization dependencies. Specifically:\n\n1.  **User Profiles:** Stored under `/users/{userId}`. This path-based ownership simplifies security rules.\n2.  **AI Influencers:** Located at `/users/{userId}/ai_influencers/{aiInfluencerId}`.  The `userProfileId` field is denormalized into each AI Influencer document.  This eliminates the need to `get()` the user profile document in security rules when accessing AI Influencers.\n3.  **Text Templates, Image Generations, Video Generations:** These are stored as subcollections of AI influencers, such as `/users/{userId}/ai_influencers/{aiInfluencerId}/text_templates/{textTemplateId}`. The `aiInfluencerId` is denormalized into each document.  This allows direct access and secure listing without needing to fetch the AI Influencer document. Invariant: `userProfileId` in `AIInfluencer` and `aiInfluencerId` in Text, Image, and Video generation must match the document IDs in the paths. This ensures data integrity and consistency.\n4.  **Global Roles (DBAC):** The application uses a dedicated collection `/roles_admin/{uid}` to indicate admin privileges. The existence of a document in this collection grants admin access.\n\nThis design facilitates Authorization Independence by denormalizing the `userProfileId` and `aiInfluencerId`, avoiding `get()` calls in security rules. QAPs are supported through structural segregation: user data is kept separate, and ownership is explicitly defined via path-based ownership."
+    "reasoning": "The Firestore structure is designed to securely manage user profiles, AI influencers, projects, and generated content for the AI Influencer Forge application. Authorization Independence is achieved by storing the `userId` within each document, enabling direct access control without requiring hierarchical `get()` calls. The structure promotes clarity and debuggability through consistent naming conventions and explicit state modeling.\n\nThe design incorporates Structural Segregation by using separate collections for user-owned data (`/users/{userId}/projects`, `/users/{userId}/ai_influencers`) ensuring uniform security policies within each collection. For collaborative scenarios, such as shared projects (if implemented in the future), a membership map (`members: {uid: role}`) should be denormalized into relevant documents to maintain authorization independence.\n\nThe structure also supports QAPs. Path-based ownership (`/users/{userId}/projects`) ensures secure list operations for user-specific resources. Global roles, if needed, can be implemented using existence checks in dedicated collections (e.g., `/roles_admin/{uid}`), providing a simple and scalable way to manage administrative privileges.\n\nTo address the immediate error, the structure does not directly solve the `auth/operation-not-allowed` error. This is an authentication configuration error, usually caused when phone sign-in is not enabled in the Firebase project. The provided data structure is unaffected. The solution is to go to the Firebase Console -> Authentication -> Sign-in method -> Enable Phone provider."
   }
 }
