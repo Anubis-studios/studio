@@ -16,14 +16,18 @@ const creditBundles = [
     name: 'Starter Pack',
     credits: 100,
     price: 5,
-    priceId: 'price_starter_pack_001', // Replace with your actual Stripe Price ID
+    currency: 'gbp',
+    currencySymbol: '£',
+    priceId: 'price_starter_pack_001', // Replace with your actual Stripe Price ID for GBP
     features: ['Generate ~100 text posts', 'Generate ~25 images'],
   },
   {
     name: 'Creator Bundle',
     credits: 500,
     price: 20,
-    priceId: 'price_creator_bundle_001', // Replace with your actual Stripe Price ID
+    currency: 'gbp',
+    currencySymbol: '£',
+    priceId: 'price_creator_bundle_001', // Replace with your actual Stripe Price ID for GBP
     features: ['Generate ~500 text posts', 'Generate ~125 images', 'Create 5 AI influencers'],
     popular: true,
   },
@@ -31,7 +35,9 @@ const creditBundles = [
     name: 'Agency Power',
     credits: 2500,
     price: 75,
-    priceId: 'price_agency_power_001', // Replace with your actual Stripe Price ID
+    currency: 'gbp',
+    currencySymbol: '£',
+    priceId: 'price_agency_power_001', // Replace with your actual Stripe Price ID for GBP
     features: ['Generate ~2500 text posts', 'Generate ~625 images', 'Unlimited AI influencers'],
   },
 ];
@@ -49,7 +55,7 @@ export default function CreditsPage() {
 
   const { data: userProfile } = useDoc(userProfileRef);
 
-  const handlePurchase = async (priceId: string) => {
+  const handlePurchase = async (priceId: string, currency: string) => {
     if (!user) {
       toast({ variant: 'destructive', title: 'You must be logged in to purchase credits.' });
       return;
@@ -61,6 +67,7 @@ export default function CreditsPage() {
       const { sessionId, url } = await createStripeCheckoutSession({
         priceId,
         userId: user.uid,
+        currency,
       });
 
       if (url) {
@@ -108,7 +115,7 @@ export default function CreditsPage() {
                   <CardHeader>
                     <CardTitle>{bundle.name}</CardTitle>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-bold">${bundle.price}</span>
+                      <span className="text-4xl font-bold">{bundle.currencySymbol}{bundle.price}</span>
                       <span className="text-muted-foreground">/ {bundle.credits} credits</span>
                     </div>
                   </CardHeader>
@@ -123,7 +130,7 @@ export default function CreditsPage() {
                     </ul>
                     <Button
                       className="w-full"
-                      onClick={() => handlePurchase(bundle.priceId)}
+                      onClick={() => handlePurchase(bundle.priceId, bundle.currency)}
                       disabled={loadingPriceId === bundle.priceId}
                     >
                       {loadingPriceId === bundle.priceId ? 'Processing...' : 'Purchase Bundle'}
