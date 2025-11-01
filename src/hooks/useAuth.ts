@@ -11,7 +11,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
-import { useFirebaseAuth } from '@/firebase';
+import { useAuth as useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 const loginSchema = z.object({
@@ -27,7 +27,7 @@ type UseAuthProps = {
   isLogin?: boolean;
 };
 
-export const useAuth = ({ isLogin = true }: UseAuthProps = {}) => {
+export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   const router = useRouter();
   const auth = useFirebaseAuth();
   const { toast } = useToast();

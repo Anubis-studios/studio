@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/icons';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthentication } from '@/hooks/useAuth';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 export default function SignupPage() {
-  const { form, onSubmit, loading, handleGoogleSignIn } = useAuth({ isLogin: false });
+  const { form, onSubmit, loading, handleGoogleSignIn } = useAuthentication({ isLogin: false });
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
