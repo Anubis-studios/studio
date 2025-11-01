@@ -1,0 +1,54 @@
+'use server';
+
+/**
+ * @fileOverview Generates text content for AI influencers using Gemini 1.5 Pro with templates.
+ *
+ * - generateTextContent - A function that handles the text content generation process.
+ * - GenerateTextContentInput - The input type for the generateTextContent function.
+ * - GenerateTextContentOutput - The return type for the generateTextContent function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const GenerateTextContentInputSchema = z.object({
+  templateName: z.string().describe('The name of the template to use.'),
+  topic: z.string().describe('The topic for the generated content.'),
+  additionalInstructions: z.string().optional().describe('Any additional instructions for content generation.'),
+});
+export type GenerateTextContentInput = z.infer<typeof GenerateTextContentInputSchema>;
+
+const GenerateTextContentOutputSchema = z.object({
+  content: z.string().describe('The generated text content.'),
+});
+export type GenerateTextContentOutput = z.infer<typeof GenerateTextContentOutputSchema>;
+
+export async function generateTextContent(input: GenerateTextContentInput): Promise<GenerateTextContentOutput> {
+  return generateTextContentFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'generateTextContentPrompt',
+  input: {schema: GenerateTextContentInputSchema},
+  output: {schema: GenerateTextContentOutputSchema},
+  prompt: `You are an AI content creation assistant. Your task is to generate text content based on the provided template and topic.
+
+Template Name: {{{templateName}}}
+Topic: {{{topic}}}
+
+Additional Instructions: {{{additionalInstructions}}}
+
+Content:`,  
+});
+
+const generateTextContentFlow = ai.defineFlow(
+  {
+    name: 'generateTextContentFlow',
+    inputSchema: GenerateTextContentInputSchema,
+    outputSchema: GenerateTextContentOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);

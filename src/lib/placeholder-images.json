@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "influencer-1",
+      "description": "Female influencer with pink hair",
+      "imageUrl": "https://images.unsplash.com/photo-1557053910-d9eadeed1c58?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2MjAzMDE4OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "influencer-2",
+      "description": "Male influencer with glasses",
+      "imageUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjE5OTU4ODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "influencer-3",
+      "description": "Androgynous influencer with futuristic style",
+      "imageUrl": "https://images.unsplash.com/photo-1596373911533-0568815ce3a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwZXJzb24lMjBmdXR1cmlzdGljfGVufDB8fHx8MTc2MjAzMjI1NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person futuristic"
+    },
+    {
+      "id": "influencer-4",
+      "description": "Female influencer outdoors",
+      "imageUrl": "https://images.unsplash.com/photo-1461468611824-46457c0e11fd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMG5hdHVyZXxlbnwwfHx8fDE3NjIwMzA4MTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman nature"
+    },
+    {
+      "id": "influencer-5",
+      "description": "Male influencer in a suit",
+      "imageUrl": "https://images.unsplash.com/photo-1548454782-15b189d129ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtYW4lMjBzdWl0fGVufDB8fHx8MTc2MjAxNDc1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man suit"
+    },
+    {
+      "id": "influencer-6",
+      "description": "Female influencer with vibrant makeup",
+      "imageUrl": "https://images.unsplash.com/photo-1726440092320-82b0ded4e6d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx3b21hbiUyMG1ha2V1cHxlbnwwfHx8fDE3NjE5MTk2MTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman makeup"
+    }
+  ]
 }

@@ -1,0 +1,10 @@
+{
+  "name": "AI Influencer Forge",
+  "short_name": "AI Forge",
+  "description": "The all-in-one AI hub for creators to build, manage, and deploy AI influencers with zero code.",
+  "theme_color": "#8F00FF",
+  "background_color": "#0A090B",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "orientation": "portrait"
+}

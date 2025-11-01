@@ -1,0 +1,110 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarSeparator,
+} from '@/components/ui/sidebar';
+import { Icons } from '@/components/icons';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  LayoutGrid,
+  Users,
+  FileText,
+  Gamepad2,
+  Bot,
+  Cpu,
+  BarChart2,
+  LogOut,
+  Settings,
+} from 'lucide-react';
+
+const MainSidebar = () => {
+  const pathname = usePathname();
+
+  const menuItems = [
+    { href: '/dashboard', label: 'Home', icon: LayoutGrid },
+    { href: '/dashboard/influencers', label: 'Influencers', icon: Users },
+    { href: '/dashboard/content', label: 'Content', icon: FileText },
+    { href: '/dashboard/games', label: 'Games', icon: Gamepad2 },
+    { href: '/dashboard/bots', label: 'Bots', icon: Bot },
+    { href: '/dashboard/agent', label: 'Agent', icon: Cpu },
+    { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
+  ];
+
+  return (
+    <>
+      <SidebarHeader>
+        <div className="flex items-center gap-2 p-2">
+          <Icons.logo className="w-8 h-8 text-primary" />
+          <div className="flex flex-col">
+            <span className="text-lg font-semibold tracking-tight font-headline">AI Forge</span>
+          </div>
+        </div>
+      </SidebarHeader>
+      <SidebarContent className="p-2">
+        <SidebarMenu>
+          {menuItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={{ children: item.label }}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+      <SidebarFooter className="p-2">
+        <SidebarSeparator />
+         <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === '/dashboard/settings'}
+                tooltip={{ children: 'Settings' }}
+              >
+                <Link href="/dashboard/settings">
+                  <Settings />
+                  <span>Settings</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+               <SidebarMenuButton
+                asChild
+                tooltip={{ children: 'Logout' }}
+              >
+                <Link href="/">
+                  <LogOut />
+                  <span>Logout</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+         </SidebarMenu>
+         <div className="flex items-center gap-3 p-2">
+            <Avatar className="h-10 w-10">
+                <AvatarImage src="https://picsum.photos/seed/user/100/100" alt="@user" />
+                <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+                <span className="font-medium">User</span>
+                <span className="text-sm text-muted-foreground">user@email.com</span>
+            </div>
+        </div>
+      </SidebarFooter>
+    </>
+  );
+};
+
+export default MainSidebar;
