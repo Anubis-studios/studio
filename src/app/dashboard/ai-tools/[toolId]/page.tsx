@@ -1,0 +1,84 @@
+'use client';
+import { useParams } from 'next/navigation';
+import { aiToolsCategories } from '@/lib/ai-tools-data';
+import DashboardHeader from '@/components/dashboard-header';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Zap } from 'lucide-react';
+import Link from 'next/link';
+import { slugify, unslugify } from '@/lib/utils';
+import { useMemo } from 'react';
+
+export default function AiToolDetailsPage() {
+  const params = useParams();
+  const toolId = params.toolId as string;
+
+  const tool = useMemo(() => {
+    if (!toolId) return null;
+    const toolName = unslugify(toolId);
+    for (const category of aiToolsCategories) {
+      for (const subCategory of category.subCategories) {
+        const foundTool = subCategory.tools.find(t => t.name === toolName);
+        if (foundTool) {
+          return foundTool;
+        }
+      }
+    }
+    return null;
+  }, [toolId]);
+
+  if (!tool) {
+    return (
+      <div className="flex flex-col h-full">
+        <DashboardHeader title="Tool Not Found" />
+        <main className="flex-1 p-4 md:p-6 flex flex-col items-center justify-center">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Tool Not Found</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground mb-4">The AI tool you're looking for doesn't seem to exist.</p>
+                    <Button asChild>
+                        <Link href="/dashboard/ai-tools">
+                            <ArrowLeft className="mr-2" />
+                            Back to Tools Directory
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      <DashboardHeader title={tool.name} />
+      <main className="flex-1 p-4 md:p-6">
+        <div className="max-w-4xl mx-auto space-y-6">
+            <Button variant="outline" asChild>
+                <Link href="/dashboard/ai-tools">
+                    <ArrowLeft className="mr-2" />
+                    Back to Directory
+                </Link>
+            </Button>
+            <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+                <CardHeader>
+                    <CardTitle className="text-3xl font-headline">{tool.name}</CardTitle>
+                    <CardDescription className="text-lg">{tool.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        <p>Detailed information about how to use {tool.name}, its features, and examples will be available here soon.</p>
+                        <Button size="lg">
+                            <Zap className="mr-2" />
+                            Launch {tool.name}
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+      </main>
+    </div>
+  );
+}

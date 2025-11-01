@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { aiToolsCategories } from '@/lib/ai-tools-data';
 import { Wand2 } from 'lucide-react';
+import Link from 'next/link';
+import { slugify } from '@/lib/utils';
 
 export default function AiToolsPage() {
   return (
@@ -44,8 +46,10 @@ export default function AiToolsPage() {
                                 <ul className="space-y-3">
                                 {sub.tools.map((tool, toolIndex) => (
                                     <li key={toolIndex}>
-                                        <p className="font-semibold">{tool.name}</p>
+                                      <Link href={`/dashboard/ai-tools/${slugify(tool.name)}`} className="group">
+                                        <p className="font-semibold group-hover:text-primary transition-colors">{tool.name}</p>
                                         <p className="text-sm text-muted-foreground">{tool.description}</p>
+                                      </Link>
                                     </li>
                                 ))}
                                 </ul>

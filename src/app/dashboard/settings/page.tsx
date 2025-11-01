@@ -16,6 +16,7 @@ import DashboardHeader from '@/components/dashboard-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useMemo } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const settingsSchema = z.object({
   displayName: z.string().min(2, { message: 'Display name must be at least 2 characters.' }),
@@ -56,72 +57,94 @@ export default function SettingsPage() {
     <div className="flex flex-col h-full">
       <DashboardHeader title="Settings" />
       <main className="flex-1 p-4 md:p-6">
-        <div className="max-w-3xl mx-auto space-y-6">
-          <Card className="bg-card/60 backdrop-blur-xl border-border/30">
-            <CardHeader>
-              <CardTitle>Profile Settings</CardTitle>
-              <CardDescription>Manage your public profile information.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <p>Loading...</p>
-              ) : (
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                    <div className="flex items-center gap-4">
-                       <Avatar className="h-20 w-20">
-                          <AvatarImage src={user?.photoURL || ''} />
-                          <AvatarFallback>{user?.displayName?.[0] || 'U'}</AvatarFallback>
-                        </Avatar>
-                        <Button type="button" variant="outline">Change Photo</Button>
+        <div className="max-w-3xl mx-auto">
+          <Tabs defaultValue="profile">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="account">Account</TabsTrigger>
+              <TabsTrigger value="admin">Admin</TabsTrigger>
+            </TabsList>
+            <TabsContent value="profile">
+              <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+                <CardHeader>
+                  <CardTitle>Profile Settings</CardTitle>
+                  <CardDescription>Manage your public profile information.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {isLoading ? (
+                    <p>Loading...</p>
+                  ) : (
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                        <div className="flex items-center gap-4">
+                          <Avatar className="h-20 w-20">
+                              <AvatarImage src={user?.photoURL || ''} />
+                              <AvatarFallback>{user?.displayName?.[0] || 'U'}</AvatarFallback>
+                            </Avatar>
+                            <Button type="button" variant="outline">Change Photo</Button>
+                        </div>
+                        <FormField
+                          control={form.control}
+                          name="displayName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Display Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Your Name" {...field} />
+                              </FormControl>
+                              <FormDescription>This will be your public display name.</FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="bio"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Bio</FormLabel>
+                              <FormControl>
+                                <Textarea placeholder="Tell us a little about yourself" {...field} />
+                              </FormControl>
+                              <FormDescription>A brief description of who you are.</FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <Button type="submit">Save Changes</Button>
+                      </form>
+                    </Form>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="account">
+              <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+                <CardHeader>
+                  <CardTitle>Account</CardTitle>
+                  <CardDescription>Manage your account settings.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div>
+                      <h3 className="font-medium">Email</h3>
+                      <p className="text-sm text-muted-foreground">{user?.email}</p>
                     </div>
-                    <FormField
-                      control={form.control}
-                      name="displayName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Display Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Your Name" {...field} />
-                          </FormControl>
-                          <FormDescription>This will be your public display name.</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="bio"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Bio</FormLabel>
-                          <FormControl>
-                            <Textarea placeholder="Tell us a little about yourself" {...field} />
-                          </FormControl>
-                          <FormDescription>A brief description of who you are.</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button type="submit">Save Changes</Button>
-                  </form>
-                </Form>
-              )}
-            </CardContent>
-          </Card>
-           <Card className="bg-card/60 backdrop-blur-xl border-border/30">
-            <CardHeader>
-              <CardTitle>Account</CardTitle>
-              <CardDescription>Manage your account settings.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                  <h3 className="font-medium">Email</h3>
-                  <p className="text-sm text-muted-foreground">{user?.email}</p>
-                </div>
-                 <Button variant="destructive">Delete Account</Button>
-            </CardContent>
-          </Card>
+                    <Button variant="destructive">Delete Account</Button>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="admin">
+               <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+                <CardHeader>
+                  <CardTitle>Admin Portal</CardTitle>
+                  <CardDescription>Exclusive access for administrators.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-muted-foreground">Admin login and management features coming soon.</p>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </main>
     </div>

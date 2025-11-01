@@ -40,6 +40,10 @@
         "credits": {
           "type": "number",
           "description": "The number of credits the user has."
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Indicates if the user has administrative privileges."
         }
       },
       "required": [
