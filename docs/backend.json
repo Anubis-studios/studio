@@ -34,6 +34,23 @@
           "items": {
             "type": "string"
           }
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Indicates if the user has administrative privileges."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "phoneVisibility": {
+          "type": "string",
+          "description": "Controls who can see the user's phone number.",
+          "enum": [
+            "public",
+            "followers",
+            "private"
+          ]
         }
       },
       "required": [
@@ -204,7 +221,9 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com",
+      "phone"
     ]
   },
   "firestore": {
@@ -334,6 +353,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and support secure list operations (QAPs). User profiles and AI Influencers are stored under the `/users/{userId}` path to establish clear ownership. Denormalization is used to avoid hierarchical authorization dependencies. Specifically:\n\n1.  **User Profiles:** Stored under `/users/{userId}`. This path-based ownership simplifies security rules.\n2.  **AI Influencers:** Located at `/users/{userId}/ai_influencers/{aiInfluencerId}`.  The `userProfileId` field is denormalized into each AI Influencer document.  This eliminates the need to `get()` the user profile document in security rules when accessing AI Influencers.\n3.  **Text Templates, Image Generations, Video Generations:** These are stored as subcollections of AI Influencers, such as `/users/{userId}/ai_influencers/{aiInfluencerId}/text_templates/{textTemplateId}`. The `aiInfluencerId` is denormalized into each document.  This allows direct access and secure listing without needing to fetch the AI Influencer document. Invariant: `userProfileId` in `AIInfluencer` and `aiInfluencerId` in Text, Image, and Video generation must match the document IDs in the paths. This ensures data integrity and consistency.\n4.  **Global Roles (DBAC):** The application uses a dedicated collection `/roles_admin/{uid}` to indicate admin privileges. The existence of a document in this collection grants admin access.\n\nThis design facilitates Authorization Independence by denormalizing the `userProfileId` and `aiInfluencerId`, avoiding `get()` calls in security rules. QAPs are supported through structural segregation: user data is kept separate, and ownership is explicitly defined via path-based ownership."
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and support secure list operations (QAPs). User profiles and AI Influencers are stored under the `/users/{userId}` path to establish clear ownership. Denormalization is used to avoid hierarchical authorization dependencies. Specifically:\n\n1.  **User Profiles:** Stored under `/users/{userId}`. This path-based ownership simplifies security rules.\n2.  **AI Influencers:** Located at `/users/{userId}/ai_influencers/{aiInfluencerId}`.  The `userProfileId` field is denormalized into each AI Influencer document.  This eliminates the need to `get()` the user profile document in security rules when accessing AI Influencers.\n3.  **Text Templates, Image Generations, Video Generations:** These are stored as subcollections of AI influencers, such as `/users/{userId}/ai_influencers/{aiInfluencerId}/text_templates/{textTemplateId}`. The `aiInfluencerId` is denormalized into each document.  This allows direct access and secure listing without needing to fetch the AI Influencer document. Invariant: `userProfileId` in `AIInfluencer` and `aiInfluencerId` in Text, Image, and Video generation must match the document IDs in the paths. This ensures data integrity and consistency.\n4.  **Global Roles (DBAC):** The application uses a dedicated collection `/roles_admin/{uid}` to indicate admin privileges. The existence of a document in this collection grants admin access.\n\nThis design facilitates Authorization Independence by denormalizing the `userProfileId` and `aiInfluencerId`, avoiding `get()` calls in security rules. QAPs are supported through structural segregation: user data is kept separate, and ownership is explicitly defined via path-based ownership."
   }
 }
