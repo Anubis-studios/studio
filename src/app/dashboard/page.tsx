@@ -6,13 +6,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import DashboardHeader from '@/components/dashboard-header';
-import { useUser } from '@/firebase';
+import { useFirebase } from '@/firebase';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const influencers = PlaceHolderImages;
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading } = useFirebase();
   const router = useRouter();
 
   const [followers, setFollowers] = useState<string[]>([]);
