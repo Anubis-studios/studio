@@ -46,11 +46,12 @@ service cloud.firestore {
       allow create: if isOwner(userId) && request.resource.data.id == userId;
 
       // Allow a user to update their own profile.
-      // A user can grant themselves admin rights, but cannot revoke them.
+      // A user can grant themselves admin rights, but cannot revoke them once set.
       allow update: if isExistingOwner(userId) &&
+                       // Ensure the user ID is not being changed
                        request.resource.data.id == resource.data.id &&
-                       // Allow becoming admin
-                       (request.resource.data.isAdmin == true || !('isAdmin' in request.resource.data));
+                       // Allow setting isAdmin to true, but not to false if it's already true.
+                       (request.resource.data.isAdmin == true || resource.data.isAdmin != true);
 
 
       // Allow a user to delete their own profile if they are the owner.
