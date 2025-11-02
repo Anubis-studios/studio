@@ -1,6 +1,4 @@
 'use server';
-import dotenv from 'dotenv';
-dotenv.config();
 
 import { initializeFirebase } from '@/firebase/server-init';
 import { FieldValue } from 'firebase-admin/firestore';
