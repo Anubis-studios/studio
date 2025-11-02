@@ -8,6 +8,7 @@ import { Bot, Cpu, Send, Sparkles } from 'lucide-react';
 import { orchestrateAIAgent } from '@/ai/flows/orchestrate-ai-agent';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useUser } from '@/firebase';
 
 interface Message {
   role: 'user' | 'agent';
@@ -16,30 +17,32 @@ interface Message {
 
 export default function AgentPage() {
   const { toast } = useToast();
+  const { user } = useUser();
   const [command, setCommand] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleCommandSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!command.trim() || isLoading) return;
+    if (!command.trim() || isLoading || !user) return;
 
     const newMessages: Message[] = [...messages, { role: 'user', content: command }];
     setMessages(newMessages);
+    const currentCommand = command;
     setCommand('');
     setIsLoading(true);
 
     try {
-      const result = await orchestrateAIAgent({ command });
+      const result = await orchestrateAIAgent({ command: currentCommand, userId: user.uid });
       setMessages([...newMessages, { role: 'agent', content: result.executionResult }]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Orchestration Error:', error);
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
-        description: 'Could not orchestrate the AI agent.',
+        description: error.message || 'Could not orchestrate the AI agent.',
       });
-      setMessages([...newMessages, { role: 'agent', content: 'Sorry, I encountered an error.' }]);
+      setMessages([...newMessages, { role: 'agent', content: `Sorry, I encountered an error: ${error.message}` }]);
     } finally {
       setIsLoading(false);
     }
@@ -54,10 +57,10 @@ export default function AgentPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Cpu className="text-primary" />
-                        AI Agent Chat
+                        AI Agent Chat (Cost: 20 Credits/command)
                     </CardTitle>
                     <CardDescription>
-                        Give high-level commands to your AI agent to plan and generate content.
+                        Give high-level commands to your AI agent to plan and generate content using its available tools.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 flex flex-col">
@@ -85,10 +88,17 @@ export default function AgentPage() {
                         <Textarea
                         value={command}
                         onChange={(e) => setCommand(e.target.value)}
-                        placeholder="e.g., 'Plan a 7-day content calendar for a fitness influencer...'"
+                        placeholder="e.g., 'Generate 3 images of a robot influencer, then write a tweet about them.'"
                         className="flex-1"
+                        disabled={!user || isLoading}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleCommandSubmit(e);
+                          }
+                        }}
                         />
-                        <Button type="submit" disabled={isLoading || !command.trim()} size="icon">
+                        <Button type="submit" disabled={isLoading || !command.trim() || !user} size="icon">
                             <Send className="h-4 w-4" />
                         </Button>
                     </form>

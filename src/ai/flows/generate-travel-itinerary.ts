@@ -43,19 +43,32 @@ export async function generateTravelItinerary(input: GenerateTravelItineraryInpu
 
 const ITINERARY_GENERATION_COST = 5;
 
-const prompt = ai.definePrompt({
-  name: 'generateTravelItineraryPrompt',
-  input: {schema: GenerateTravelItineraryInputSchema},
-  output: {schema: GenerateTravelItineraryOutputSchema},
-  prompt: `You are an expert travel agent. Create a personalized travel itinerary based on the user's input.
+const generateTravelItineraryTool = ai.defineTool(
+    {
+        name: 'generateTravelItinerary',
+        description: 'Generates a personalized travel itinerary based on a destination, duration, and user interests.',
+        inputSchema: GenerateTravelItineraryInputSchema,
+        outputSchema: GenerateTravelItineraryOutputSchema,
+    },
+    async (input) => {
+        await deductCredits(input.userId, ITINERARY_GENERATION_COST);
 
-Destination: {{{destination}}}
-Duration: {{{duration}}} days
-Interests: {{{interests}}}
+        const {output} = await ai.generate({
+            prompt: `You are an expert travel agent. Create a personalized travel itinerary based on the user's input.
 
-Generate a detailed day-by-day plan. For each day, provide a title, and suggest activities for the morning, afternoon, and evening, along with meal suggestions.
-The final output must be a valid JSON object matching the output schema.`,
-});
+            Destination: ${input.destination}
+            Duration: ${input.duration} days
+            Interests: ${input.interests}
+            
+            Generate a detailed day-by-day plan. For each day, provide a title, and suggest activities for the morning, afternoon, and evening, along with meal suggestions.
+            The final output must be a valid JSON object matching the output schema.`,
+            output: {
+                schema: GenerateTravelItineraryOutputSchema
+            }
+        });
+        return output!;
+    }
+)
 
 const generateTravelItineraryFlow = ai.defineFlow(
   {
@@ -64,9 +77,6 @@ const generateTravelItineraryFlow = ai.defineFlow(
     outputSchema: GenerateTravelItineraryOutputSchema,
   },
   async input => {
-    await deductCredits(input.userId, ITINERARY_GENERATION_COST);
-
-    const {output} = await prompt(input);
-    return output!;
+    return await generateTravelItineraryTool(input);
   }
 );

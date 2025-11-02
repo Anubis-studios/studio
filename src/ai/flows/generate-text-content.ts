@@ -31,19 +31,32 @@ export async function generateTextContent(input: GenerateTextContentInput): Prom
 
 const TEXT_GENERATION_COST = 1;
 
-const prompt = ai.definePrompt({
-  name: 'generateTextContentPrompt',
-  input: {schema: GenerateTextContentInputSchema},
-  output: {schema: GenerateTextContentOutputSchema},
-  prompt: `You are an AI content creation assistant. Your task is to generate text content based on the provided template and topic.
+const generateTextContentTool = ai.defineTool(
+    {
+        name: 'generateTextContent',
+        description: 'Generates text content based on a template, topic, and additional instructions.',
+        inputSchema: GenerateTextContentInputSchema,
+        outputSchema: GenerateTextContentOutputSchema,
+    },
+    async (input) => {
+        await deductCredits(input.userId, TEXT_GENERATION_COST);
 
-Template Name: {{{templateName}}}
-Topic: {{{topic}}}
+        const {output} = await ai.generate({
+            prompt: `You are an AI content creation assistant. Your task is to generate text content based on the provided template and topic.
 
-Additional Instructions: {{{additionalInstructions}}}
-
-Content:`,  
-});
+            Template Name: ${input.templateName}
+            Topic: ${input.topic}
+            
+            Additional Instructions: ${input.additionalInstructions}
+            
+            Content:`,
+            output: {
+                schema: GenerateTextContentOutputSchema,
+            },
+        });
+        return output!;
+    }
+);
 
 const generateTextContentFlow = ai.defineFlow(
   {
@@ -52,9 +65,6 @@ const generateTextContentFlow = ai.defineFlow(
     outputSchema: GenerateTextContentOutputSchema,
   },
   async input => {
-    await deductCredits(input.userId, TEXT_GENERATION_COST);
-
-    const {output} = await prompt(input);
-    return output!;
+    return await generateTextContentTool(input);
   }
 );

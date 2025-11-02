@@ -37,9 +37,10 @@ export async function generateAIInfluencerHeadshots(input: GenerateAIInfluencerH
 
 const IMAGE_GENERATION_COST = 10;
 
-const generateAIInfluencerHeadshotsFlow = ai.defineFlow(
+const generateAIInfluencerHeadshotsTool = ai.defineTool(
   {
-    name: 'generateAIInfluencerHeadshotsFlow',
+    name: 'generateAIInfluencerHeadshots',
+    description: 'Generates a headshot for an AI influencer with a specified age, style, and emotion from a base image.',
     inputSchema: GenerateAIInfluencerHeadshotsInputSchema,
     outputSchema: GenerateAIInfluencerHeadshotsOutputSchema,
   },
@@ -62,5 +63,17 @@ const generateAIInfluencerHeadshotsFlow = ai.defineFlow(
     }
 
     return { generatedImage: media.url };
+  }
+);
+
+
+const generateAIInfluencerHeadshotsFlow = ai.defineFlow(
+  {
+    name: 'generateAIInfluencerHeadshotsFlow',
+    inputSchema: GenerateAIInfluencerHeadshotsInputSchema,
+    outputSchema: GenerateAIInfluencerHeadshotsOutputSchema,
+  },
+  async input => {
+    return await generateAIInfluencerHeadshotsTool(input);
   }
 );

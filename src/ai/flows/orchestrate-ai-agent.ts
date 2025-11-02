@@ -11,6 +11,11 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { deductCredits } from '@/firebase/credits';
+import { generateTextContent } from './generate-text-content';
+import { generateImageVariants } from './generate-image-variants';
+import { generateTalkingHeadVideo } from './generate-talking-head-video';
+import { generateAIInfluencerHeadshots } from './generate-ai-influencer-headshots';
+import { generateTravelItinerary } from './generate-travel-itinerary';
 
 const OrchestrateAIAgentInputSchema = z.object({
   command: z
@@ -35,20 +40,6 @@ export async function orchestrateAIAgent(input: OrchestrateAIAgentInput): Promis
 
 const AGENT_ORCHESTRATION_COST = 20;
 
-const orchestrateAIAgentPrompt = ai.definePrompt({
-  name: 'orchestrateAIAgentPrompt',
-  input: {schema: OrchestrateAIAgentInputSchema},
-  output: {schema: OrchestrateAIAgentOutputSchema},
-  prompt: `You are an AI agent orchestrator responsible for managing the content strategy of AI influencers.
-
-  Your primary goal is to interpret high-level commands and execute them by generating content, planning calendars, analyzing engagement, and deploying content to various platforms.
-
-  Based on the user's command: \"{{{command}}}\", determine the necessary steps and generate a plan of action. After completing these steps, summarize the results in the executionResult field.
-
-  Consider the available tools and resources to fulfill the command efficiently and effectively.
-  `,
-});
-
 const orchestrateAIAgentFlow = ai.defineFlow(
   {
     name: 'orchestrateAIAgentFlow',
@@ -58,7 +49,27 @@ const orchestrateAIAgentFlow = ai.defineFlow(
   async input => {
     await deductCredits(input.userId, AGENT_ORCHESTRATION_COST);
 
-    const {output} = await orchestrateAIAgentPrompt(input);
+    const {output} = await ai.generate({
+        prompt: `You are an AI agent orchestrator responsible for managing the content strategy of AI influencers.
+
+        Your primary goal is to interpret high-level commands and execute them by generating content, planning calendars, analyzing engagement, and deploying content to various platforms.
+
+        Based on the user's command: \"${input.command}\", determine the necessary steps and generate a plan of action. After completing these steps, summarize the results in the executionResult field.
+
+        Consider the available tools and resources to fulfill the command efficiently and effectively.
+        `,
+        tools: [
+            generateTextContent, 
+            generateImageVariants, 
+            generateTalkingHeadVideo, 
+            generateAIInfluencerHeadshots,
+            generateTravelItinerary
+        ],
+        output: {
+            schema: OrchestrateAIAgentOutputSchema
+        }
+    });
+    
     return output!;
   }
 );

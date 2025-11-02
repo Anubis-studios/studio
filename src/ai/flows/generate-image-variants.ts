@@ -35,6 +35,31 @@ export async function generateImageVariants(input: GenerateImageVariantsInput): 
 
 const IMAGE_VARIANT_COST = 5;
 
+const generateImageVariantsTool = ai.defineTool(
+    {
+        name: 'generateImageVariants',
+        description: 'Generates a specified number of image variants based on a text prompt.',
+        inputSchema: GenerateImageVariantsInputSchema,
+        outputSchema: GenerateImageVariantsOutputSchema,
+    },
+    async (input) => {
+        const totalCost = input.numVariants * IMAGE_VARIANT_COST;
+        await deductCredits(input.userId, totalCost);
+        
+        const imageUrls: string[] = [];
+        for (let i = 0; i < input.numVariants; i++) {
+            const {media} = await ai.generate({
+                model: 'googleai/imagen-4.0-fast-generate-001',
+                prompt: input.prompt,
+            });
+            if (media?.url) {
+                imageUrls.push(media.url);
+            }
+        }
+        return {imageUrls};
+    }
+)
+
 const generateImageVariantsFlow = ai.defineFlow(
   {
     name: 'generateImageVariantsFlow',
@@ -42,19 +67,6 @@ const generateImageVariantsFlow = ai.defineFlow(
     outputSchema: GenerateImageVariantsOutputSchema,
   },
   async input => {
-    const totalCost = input.numVariants * IMAGE_VARIANT_COST;
-    await deductCredits(input.userId, totalCost);
-    
-    const imageUrls: string[] = [];
-    for (let i = 0; i < input.numVariants; i++) {
-      const {media} = await ai.generate({
-        model: 'googleai/imagen-4.0-fast-generate-001',
-        prompt: input.prompt,
-      });
-      if (media?.url) {
-        imageUrls.push(media.url);
-      }
-    }
-    return {imageUrls};
+    return await generateImageVariantsTool(input);
   }
 );
