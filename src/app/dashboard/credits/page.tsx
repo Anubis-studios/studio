@@ -63,7 +63,7 @@ const creditBundles = [
   },
 ];
 
-const PRICE_PER_CREDIT = 0.25; // £0.25 per credit
+const PRICE_PER_CREDIT = 0.15; // £0.15 per credit
 
 export default function CreditsPage() {
   const { user } = useUser();
