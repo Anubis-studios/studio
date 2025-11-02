@@ -171,6 +171,13 @@ export default function BotsPage() {
     setIsConfigDialogOpen(false);
     setSelectedBot(null);
   };
+  
+  const handleLaunchBot = () => {
+    toast({
+      title: 'Coming Soon!',
+      description: 'The launch functionality is currently under development.',
+    });
+  };
 
   return (
     <>
@@ -224,7 +231,7 @@ export default function BotsPage() {
                             <Settings className="mr-2 h-4 w-4" />
                             Configure
                           </Button>
-                          <Button variant="default" size="sm">
+                          <Button variant="default" size="sm" onClick={handleLaunchBot}>
                             <Zap className="mr-2 h-4 w-4" />
                             Launch
                           </Button>
