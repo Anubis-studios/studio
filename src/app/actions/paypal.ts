@@ -5,32 +5,6 @@ import { FieldValue } from 'firebase-admin/firestore';
 
 const PAYPAL_API_BASE = 'https://api.sandbox.paypal.com';
 
-async function getPayPalAccessToken() {
-  const clientId = process.env.PAYPAL_CLIENT_ID;
-  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
-
-  if (!clientId || !clientSecret) {
-    throw new Error('PayPal client ID or secret is not configured.');
-  }
-
-  const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
-  const response = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: `Basic ${auth}`,
-    },
-    body: 'grant_type=client_credentials',
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    console.error('PayPal getAccessToken error:', data);
-    throw new Error(data.error_description || 'Failed to get PayPal access token.');
-  }
-  return data.access_token;
-}
-
 const priceToCreditsMap: Record<string, number> = {
   '3.00': 100,
   '50.00': 500,
@@ -44,7 +18,31 @@ const PRICE_PER_CREDIT = 0.15;
 
 export async function createPayPalOrder(data: { amount: number, currency: string }) {
   try {
-    const accessToken = await getPayPalAccessToken();
+    const clientId = process.env.PAYPAL_CLIENT_ID;
+    const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+
+    if (!clientId || !clientSecret) {
+      throw new Error('PayPal client ID or secret is not configured.');
+    }
+
+    const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+    const tokenResponse = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: `Basic ${auth}`,
+        },
+        body: 'grant_type=client_credentials',
+    });
+
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok) {
+        console.error('PayPal getAccessToken error:', tokenData);
+        throw new Error(tokenData.error_description || 'Failed to get PayPal access token.');
+    }
+    const accessToken = tokenData.access_token;
+
+
     const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
       method: 'POST',
       headers: {
@@ -78,7 +76,30 @@ export async function createPayPalOrder(data: { amount: number, currency: string
 
 export async function capturePayPalOrder(data: { orderId: string; userId: string }) {
  try {
-    const accessToken = await getPayPalAccessToken();
+    const clientId = process.env.PAYPAL_CLIENT_ID;
+    const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+
+    if (!clientId || !clientSecret) {
+      throw new Error('PayPal client ID or secret is not configured.');
+    }
+    
+    const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+    const tokenResponse = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: `Basic ${auth}`,
+        },
+        body: 'grant_type=client_credentials',
+    });
+
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok) {
+        console.error('PayPal getAccessToken error:', tokenData);
+        throw new Error(tokenData.error_description || 'Failed to get PayPal access token.');
+    }
+    const accessToken = tokenData.access_token;
+
     const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${data.orderId}/capture`, {
       method: 'POST',
       headers: {
