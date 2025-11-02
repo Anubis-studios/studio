@@ -10,6 +10,9 @@ import { doc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { createStripeCheckoutSession } from '@/app/actions/stripe';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const creditBundles = [
   {
@@ -24,7 +27,7 @@ const creditBundles = [
   {
     name: 'Creator Bundle',
     credits: 500,
-    price: 25,
+    price: 50,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || '',
@@ -32,13 +35,31 @@ const creditBundles = [
     popular: true,
   },
   {
+    name: 'Pro Pack',
+    credits: 1000,
+    price: 75,
+    currency: 'gbp',
+    currencySymbol: '£',
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_PRO_PACK || '',
+    features: ['Generate ~1000 text posts', 'Generate ~250 images', 'Create 10 AI influencers'],
+  },
+  {
     name: 'Agency Power',
     credits: 2500,
-    price: 94,
+    price: 150,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || '',
     features: ['Generate ~2500 text posts', 'Generate ~625 images', 'Unlimited AI influencers'],
+  },
+    {
+    name: 'Studio Plan',
+    credits: 5000,
+    price: 250,
+    currency: 'gbp',
+    currencySymbol: '£',
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_STUDIO_PLAN || '',
+    features: ['Generate ~5000 text posts', 'Generate ~1250 images', 'Unlimited AI influencers', 'API Access'],
   },
 ];
 
@@ -47,6 +68,8 @@ export default function CreditsPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
+  const [customCreditAmount, setCustomCreditAmount] = useState('500');
+  const [showCustomInput, setShowCustomInput] = useState(false);
 
   const userProfileRef = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
@@ -92,6 +115,16 @@ export default function CreditsPage() {
     }
   };
 
+  const handleCustomCreditSelect = (value: string) => {
+    if (value === 'custom') {
+      setShowCustomInput(true);
+      setCustomCreditAmount('');
+    } else {
+      setShowCustomInput(false);
+      setCustomCreditAmount(value);
+    }
+  };
+
   return (
     <div className="flex flex-col h-full">
       <DashboardHeader title="Credits" />
@@ -111,11 +144,11 @@ export default function CreditsPage() {
           </Card>
 
           <div>
-            <h2 className="text-2xl font-headline text-center mb-2">Purchase Credits</h2>
+            <h2 className="text-2xl font-headline text-center mb-2">Purchase Credit Bundles</h2>
             <p className="text-muted-foreground text-center mb-8">
-              One-time payment.
+              One-time payment for pre-defined bundles.
             </p>
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {creditBundles.map((bundle) => (
                 <Card
                   key={bundle.name}
@@ -149,6 +182,46 @@ export default function CreditsPage() {
               ))}
             </div>
           </div>
+
+          <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+            <CardHeader>
+              <CardTitle>Buy Custom Credits</CardTitle>
+              <CardDescription>Choose a preset amount or enter a custom number of credits you want to buy.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+               <div className="space-y-2">
+                <Label htmlFor="custom-credits">Number of Credits</Label>
+                <Select onValueChange={handleCustomCreditSelect} defaultValue="500">
+                  <SelectTrigger id="custom-credits">
+                    <SelectValue placeholder="Select amount" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="100">100 Credits</SelectItem>
+                    <SelectItem value="500">500 Credits</SelectItem>
+                    <SelectItem value="1000">1000 Credits</SelectItem>
+                    <SelectItem value="2500">2500 Credits</SelectItem>
+                    <SelectItem value="custom">Custom Amount</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {showCustomInput && (
+                <div className="space-y-2">
+                  <Label htmlFor="custom-input">Enter Amount</Label>
+                  <Input 
+                    id="custom-input"
+                    type="number"
+                    value={customCreditAmount}
+                    onChange={(e) => setCustomCreditAmount(e.target.value)}
+                    placeholder="e.g., 1250"
+                    min="1"
+                  />
+                </div>
+              )}
+               <Button className="w-full" disabled={!customCreditAmount || parseInt(customCreditAmount) <= 0}>
+                Buy {customCreditAmount ? `${parseInt(customCreditAmount).toLocaleString()} Credits` : ''}
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>

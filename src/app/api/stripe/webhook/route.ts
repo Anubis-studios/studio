@@ -13,7 +13,9 @@ const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
 const priceToCreditsMap: Record<string, number> = {
   [process.env.PRICE_ID_STARTER_PACK as string]: 100,
   [process.env.PRICE_ID_CREATOR_BUNDLE as string]: 500,
+  [process.env.PRICE_ID_PRO_PACK as string]: 1000,
   [process.env.PRICE_ID_AGENCY_POWER as string]: 2500,
+  [process.env.PRICE_ID_STUDIO_PLAN as string]: 5000,
 };
 
 
@@ -55,6 +57,8 @@ export async function POST(req: NextRequest) {
 
       const creditsToAdd = priceToCreditsMap[priceId];
       if (creditsToAdd === undefined) {
+        // Handle custom credit purchases here if they are dynamic prices
+        // For this example, we assume only predefined bundles are used.
         console.error(`Webhook Error: No credit amount found for priceId: ${priceId}`);
         return new NextResponse(`Webhook Error: Unhandled priceId.`, { status: 400 });
       }
