@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'AI Influencer Forge',
+  title: 'AI Creator Surge',
   description: 'The all-in-one AI hub for creators to build, manage, and deploy AI influencers with zero code.',
   manifest: '/manifest.json',
 };
