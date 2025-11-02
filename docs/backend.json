@@ -105,7 +105,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Project",
       "type": "object",
-      "description": "Represents a user's project, containing AI influencers and associated content.",
+      "description": "Represents a user's project, such as a bot or mini-app.",
       "properties": {
         "id": {
           "type": "string",
@@ -123,6 +123,16 @@
           "type": "string",
           "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Project). The user who owns this project."
         },
+        "platform": {
+          "type": "string",
+          "description": "The platform for the project (e.g., Telegram, WebApp, Discord).",
+          "enum": ["Telegram", "WebApp", "Discord"]
+        },
+        "status": {
+            "type": "string",
+            "description": "The status of the project (e.g., Active, Inactive).",
+            "enum": ["Active", "Inactive"]
+        },
         "aiInfluencerIds": {
           "type": "array",
           "description": "References to AIInfluencers. (Relationship: Project 1:N AIInfluencer)",
@@ -134,7 +144,8 @@
       "required": [
         "id",
         "name",
-        "userId"
+        "userId",
+        "platform"
       ]
     },
     "GeneratedContent": {
