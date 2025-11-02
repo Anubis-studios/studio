@@ -3,9 +3,8 @@ import type {NextConfig} from 'next';
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
-    allowedDevOrigins: [
-      'https://6000-firebase-studio-1762030831317.cluster-cbeiita7rbe7iuwhvjs5zww2i4.cloudworkstations.dev',
-    ],
+    // NOTE: allowedDevOrigins is not a valid experimental option and was removed.
+    // Cross-origin issues in dev are handled by Next.js automatically in most environments.
   },
   typescript: {
     ignoreBuildErrors: true,
@@ -28,7 +27,7 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'httpshttps',
+        protocol: 'https',
         hostname: 'picsum.photos',
         port: '',
         pathname: '/**',
