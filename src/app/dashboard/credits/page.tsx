@@ -36,12 +36,12 @@ const creditBundles = [
   },
   {
     name: 'Pro Pack',
-    credits: 1000,
+    credits: 750,
     price: 75,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_PRO_PACK || '',
-    features: ['Generate ~1000 text posts', 'Generate ~250 images', 'Create 6 AI influencers'],
+    features: ['Generate ~750 text posts', 'Generate ~188 images', 'Create 6 AI influencers'],
   },
   {
     name: 'Agency Power',
