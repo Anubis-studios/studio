@@ -24,7 +24,7 @@ const creditBundles = [
   {
     name: 'Creator Bundle',
     credits: 500,
-    price: 20,
+    price: 25,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || '',
@@ -34,7 +34,7 @@ const creditBundles = [
   {
     name: 'Agency Power',
     credits: 2500,
-    price: 75,
+    price: 94,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || '',
