@@ -18,7 +18,7 @@ const creditBundles = [
     price: 5,
     currency: 'gbp',
     currencySymbol: '£',
-    priceId: 'price_starter_pack_001', // Replace with your actual Stripe Price ID for GBP
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || 'price_starter_pack_001',
     features: ['Generate ~100 text posts', 'Generate ~25 images'],
   },
   {
@@ -27,7 +27,7 @@ const creditBundles = [
     price: 20,
     currency: 'gbp',
     currencySymbol: '£',
-    priceId: 'price_creator_bundle_001', // Replace with your actual Stripe Price ID for GBP
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || 'price_creator_bundle_001',
     features: ['Generate ~500 text posts', 'Generate ~125 images', 'Create 5 AI influencers'],
     popular: true,
   },
@@ -37,7 +37,7 @@ const creditBundles = [
     price: 75,
     currency: 'gbp',
     currencySymbol: '£',
-    priceId: 'price_agency_power_001', // Replace with your actual Stripe Price ID for GBP
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || 'price_agency_power_001',
     features: ['Generate ~2500 text posts', 'Generate ~625 images', 'Unlimited AI influencers'],
   },
 ];
@@ -59,6 +59,15 @@ export default function CreditsPage() {
     if (!user) {
       toast({ variant: 'destructive', title: 'You must be logged in to purchase credits.' });
       return;
+    }
+    
+    if (!priceId || priceId.startsWith('price_...')) {
+        toast({
+            variant: 'destructive',
+            title: 'Stripe Price ID not configured',
+            description: 'Please set the Stripe Price IDs in your .env file.',
+        });
+        return;
     }
 
     setLoadingPriceId(priceId);
@@ -104,7 +113,7 @@ export default function CreditsPage() {
           <div>
             <h2 className="text-2xl font-headline text-center mb-2">Purchase Credits</h2>
             <p className="text-muted-foreground text-center mb-8">
-              Choose a bundle that fits your needs. One-time payment.
+              One-time payment.
             </p>
             <div className="grid gap-6 md:grid-cols-3">
               {creditBundles.map((bundle) => (

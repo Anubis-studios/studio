@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  env: {
+    NEXT_PUBLIC_PRICE_ID_STARTER_PACK: process.env.PRICE_ID_STARTER_PACK,
+    NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE: process.env.PRICE_ID_CREATOR_BUNDLE,
+    NEXT_PUBLIC_PRICE_ID_AGENCY_POWER: process.env.PRICE_ID_AGENCY_POWER,
+  }
 };
 
 export default nextConfig;

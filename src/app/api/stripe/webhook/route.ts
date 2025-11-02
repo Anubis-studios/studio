@@ -9,11 +9,11 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
 
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
 
-// Mapping of Stripe Price IDs to the number of credits
+// Mapping of Stripe Price IDs to the number of credits from environment variables
 const priceToCreditsMap: Record<string, number> = {
-  'price_starter_pack_001': 100, // Replace with your actual Price ID
-  'price_creator_bundle_001': 500, // Replace with your actual Price ID
-  'price_agency_power_001': 2500, // Replace with your actual Price ID
+  [process.env.PRICE_ID_STARTER_PACK as string]: 100,
+  [process.env.PRICE_ID_CREATOR_BUNDLE as string]: 500,
+  [process.env.PRICE_ID_AGENCY_POWER as string]: 2500,
 };
 
 
@@ -44,8 +44,10 @@ export async function POST(req: NextRequest) {
         return new NextResponse('Webhook Error: Missing userId.', { status: 400 });
       }
 
-      const lineItem = session.line_items?.data[0];
-      const priceId = lineItem?.price?.id;
+      // Find the price ID from the line items. Stripe API might change, so this is a robust way.
+      const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
+      const priceId = lineItems.data[0]?.price?.id;
+
       if (!priceId) {
         console.error('Webhook Error: Missing priceId in line items.');
         return new NextResponse('Webhook Error: Missing priceId.', { status: 400 });
