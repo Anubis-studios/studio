@@ -5,25 +5,32 @@ import { getStripe } from '@/lib/stripe';
 import { initializeFirebase } from '@/firebase/server-init';
 import { FieldValue } from 'firebase-admin/firestore';
 
-const creditMap: Record<string, number> = {
-    [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_100 || '']: 100,
-    [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_500 || '']: 500,
-    [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_1500 || '']: 1500,
-    [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_4000 || '']: 4000,
-};
-
+// This function handles the 'checkout.session.completed' event from Stripe.
 async function handleSuccessfulPayment(session: Stripe.Checkout.Session) {
-  const { userId, priceId } = session.metadata || {};
+  // The user's ID is passed via client_reference_id from the <stripe-buy-button>.
+  const userId = session.client_reference_id;
 
-  if (!userId || !priceId) {
-    console.error('Webhook Error: Missing userId or priceId in session metadata.', session.id);
+  if (!userId) {
+    console.error('Webhook Error: Missing client_reference_id (userId) in session.', session.id);
     return;
   }
   
-  const creditsToAdd = creditMap[priceId];
+  // To determine how many credits to add, we need to fetch the line items.
+  const stripe = getStripe();
+  const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 1 });
+  const priceId = lineItems.data[0]?.price?.id;
 
+  if (!priceId) {
+    console.error(`Webhook Error: Could not find Price ID in line items for session: ${session.id}`);
+    return;
+  }
+  
+  // Fetch the price object to get the 'credits' metadata.
+  const price = await stripe.prices.retrieve(priceId);
+  const creditsToAdd = price.metadata.credits ? parseInt(price.metadata.credits, 10) : 0;
+  
   if (!creditsToAdd) {
-      console.error(`Webhook Error: No credit amount found for priceId: ${priceId}`);
+      console.error(`Webhook Error: No 'credits' metadata found or is zero for Price ID: ${priceId}`);
       return;
   }
 
@@ -41,7 +48,6 @@ async function handleSuccessfulPayment(session: Stripe.Checkout.Session) {
   }
 }
 
-
 export async function POST(req: NextRequest) {
   const body = await req.text();
   const signature = headers().get('Stripe-Signature') as string;
@@ -55,7 +61,7 @@ export async function POST(req: NextRequest) {
       process.env.STRIPE_WEBHOOK_SECRET || ''
     );
   } catch (err: any) {
-    console.error(`❌ Error message: ${err.message}`);
+    console.error(`❌ Webhook signature verification failed: ${err.message}`);
     return new NextResponse(`Webhook Error: ${err.message}`, { status: 400 });
   }
 
