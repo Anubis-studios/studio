@@ -1,15 +1,20 @@
 import Stripe from 'stripe';
+import dotenv from 'dotenv';
+import path from 'path';
+
+// Explicitly load .env file from the root directory
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 let stripe: Stripe;
 
 export const getStripe = (): Stripe => {
   if (!stripe) {
-    if (!process.env.STRIPE_SECRET_KEY) {
-      // In development, you might want a less strict check or a mock key.
-      // For this case, we'll still throw an error to enforce good practice.
+    const secretKey = process.env.STRIPE_SECRET_KEY;
+    if (!secretKey) {
+      // Throw an error if the key is not found after attempting to load the .env file.
       throw new Error('STRIPE_SECRET_KEY is not set. Please add it to your .env file.');
     }
-    stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    stripe = new Stripe(secretKey, {
       apiVersion: '2024-06-20',
       typescript: true,
     });
