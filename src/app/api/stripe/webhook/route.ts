@@ -1,68 +1,77 @@
-{
-  "name": "nextn",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev --turbopack -p 9002",
-    "genkit:dev": "genkit start -- tsx src/ai/dev.ts",
-    "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts",
-    "build": "NODE_ENV=production next build",
-    "start": "next start",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@genkit-ai/google-genai": "^1.20.0",
-    "@genkit-ai/next": "^1.20.0",
-    "@hookform/resolvers": "^4.1.3",
-    "@paypal/react-paypal-js": "^8.5.0",
-    "@radix-ui/react-accordion": "^1.2.3",
-    "@radix-ui/react-alert-dialog": "^1.1.6",
-    "@radix-ui/react-avatar": "^1.1.3",
-    "@radix-ui/react-checkbox": "^1.1.4",
-    "@radix-ui/react-collapsible": "^1.1.11",
-    "@radix-ui/react-dialog": "^1.1.6",
-    "@radix-ui/react-dropdown-menu": "^2.1.6",
-    "@radix-ui/react-label": "^2.1.2",
-    "@radix-ui/react-menubar": "^1.1.6",
-    "@radix-ui/react-popover": "^1.1.6",
-    "@radix-ui/react-progress": "^1.1.2",
-    "@radix-ui/react-radio-group": "^1.2.3",
-    "@radix-ui/react-scroll-area": "^1.2.3",
-    "@radix-ui/react-select": "^2.1.6",
-    "@radix-ui/react-separator": "^1.1.2",
-    "@radix-ui/react-slider": "^1.2.3",
-    "@radix-ui/react-slot": "^1.2.3",
-    "@radix-ui/react-switch": "^1.1.3",
-    "@radix-ui/react-tabs": "^1.1.3",
-    "@radix-ui/react-toast": "^1.2.6",
-    "@radix-ui/react-tooltip": "^1.1.8",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "date-fns": "^3.6.0",
-    "dotenv": "^16.5.0",
-    "embla-carousel-react": "^8.6.0",
-    "firebase": "^11.9.1",
-    "genkit": "^1.20.0",
-    "lucide-react": "^0.475.0",
-    "next": "15.3.3",
-    "patch-package": "^8.0.0",
-    "react": "^18.3.1",
-    "react-day-picker": "^8.10.1",
-    "react-dom": "^18.3.1",
-    "react-hook-form": "^7.54.2",
-    "recharts": "^2.15.1",
-    "tailwind-merge": "^3.0.1",
-    "tailwindcss-animate": "^1.0.7",
-    "zod": "^3.24.2"
-  },
-  "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "genkit-cli": "^1.20.0",
-    "postcss": "^8",
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+import { stripe } from '@/lib/stripe';
+import type { Stripe } from 'stripe';
+import { headers } from 'next/headers';
+import { NextResponse } from 'next/server';
+import { initializeFirebase } from '@/firebase/server-init';
+import { FieldValue } from 'firebase-admin/firestore';
+
+const priceToCreditsMap: Record<string, number> = {
+  [process.env.PRICE_ID_STARTER_PACK || '']: 100,
+  [process.env.PRICE_ID_CREATOR_BUNDLE || '']: 500,
+  [process.env.PRICE_ID_PRO_PACK || '']: 750,
+  [process.env.PRICE_ID_AGENCY_POWER || '']: 4000,
+  [process.env.PRICE_ID_STUDIO_PLAN || '']: 9500,
+};
+
+async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
+  const userId = session.metadata?.userId;
+  if (!userId) {
+    console.error('Webhook Error: Missing userId in session metadata.');
+    return;
   }
+  
+  const lineItem = (await stripe.checkout.sessions.listLineItems(session.id, { limit: 1 })).data[0];
+  const priceId = lineItem?.price?.id;
+
+  if (!priceId) {
+    console.error('Webhook Error: Could not find priceId in line items.');
+    return;
+  }
+
+  const creditsToAdd = priceToCreditsMap[priceId];
+  if (creditsToAdd === undefined) {
+    console.error(`Webhook Error: No credit amount mapping found for priceId: ${priceId}`);
+    return;
+  }
+
+  try {
+    const { firestore } = initializeFirebase();
+    const userRef = firestore.collection('users').doc(userId);
+    await userRef.update({
+      credits: FieldValue.increment(creditsToAdd),
+    });
+    console.log(`Successfully added ${creditsToAdd} credits to user ${userId}`);
+  } catch (error) {
+    console.error(`Webhook Error: Failed to update credits for user ${userId}.`, error);
+  }
+}
+
+export async function POST(req: Request) {
+  const body = await req.text();
+  const signature = headers().get('stripe-signature')!;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
+
+  let event: Stripe.Event;
+
+  try {
+    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+  } catch (err: any) {
+    console.error(`❌ Webhook signature verification failed: ${err.message}`);
+    return NextResponse.json({ error: 'Webhook signature verification failed' }, { status: 400 });
+  }
+
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed':
+        await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session);
+        break;
+      default:
+        // Unhandled event type
+    }
+  } catch (error) {
+     console.error('Webhook handler failed.', error);
+     return NextResponse.json({ error: 'Webhook handler failed.' }, { status: 500 });
+  }
+
+  return NextResponse.json({ received: true });
 }
