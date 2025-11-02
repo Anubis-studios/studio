@@ -31,7 +31,7 @@ const creditBundles = [
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || '',
-    features: ['Generate ~500 text posts', 'Generate ~125 images', 'Create 5 AI influencers'],
+    features: ['Generate ~500 text posts', 'Generate ~125 images', 'Create 2 AI influencers'],
     popular: true,
   },
   {
