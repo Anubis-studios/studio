@@ -8,7 +8,7 @@ export default function TermsOfServicePage() {
         <div className="max-w-4xl mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2">
                  <Icons.logo className="h-8 w-8 text-primary" />
-                <h1 className="text-2xl font-headline">AI Creator Surge</h1>
+                <h1 className="text-2xl font-headline">Creator Surge A.I</h1>
             </Link>
             <Link href="/" className="text-sm font-medium hover:text-primary transition-colors">
                 Back to App
@@ -20,10 +20,10 @@ export default function TermsOfServicePage() {
           <h2>Terms of Service</h2>
           <p className="text-muted-foreground">Last Updated: November 1, 2025</p>
 
-          <p>Welcome to AI Creator Surge ("we," "our," or "us"). These Terms of Service ("Terms") govern your use of our web application (the "Service"). By accessing or using our Service, you agree to be bound by these Terms.</p>
+          <p>Welcome to Creator Surge A.I ("we," "our," or "us"). These Terms of Service ("Terms") govern your use of our web application (the "Service"). By accessing or using our Service, you agree to be bound by these Terms.</p>
 
           <h3>1. Description of Service</h3>
-          <p>AI Creator Surge is an all-in-one AI hub for creators to build, manage, and deploy AI influencers, content, and bots with zero code. Our features include:</p>
+          <p>Creator Surge A.I is an all-in-one AI hub for creators to build, manage, and deploy AI influencers, content, and bots with zero code. Our features include:</p>
           <ul>
             <li><strong>AI Influencer Creation:</strong> Design and customize virtual influencers with unique personalities, appearances, and styles.</li>
             <li><strong>Content Studio:</strong> Generate text-based content like social media posts, blog ideas, and video scripts using AI-powered templates.</li>
@@ -38,7 +38,7 @@ export default function TermsOfServicePage() {
           <p>To use most features of the Service, you must create an account. You are responsible for maintaining the confidentiality of your account password and for all activities that occur under your account. You agree to notify us immediately of any unauthorized use of your account.</p>
           
           <h2>Community Guidelines & Code of Conduct</h2>
-          <p>Our mission is to empower creativity through AI. To achieve this, we must ensure our platform is a safe, respectful, and positive environment for all users. This Code of Conduct applies to all content created, uploaded, or generated on AI Creator Surge, including AI influencers, their generated content, and user interactions.</p>
+          <p>Our mission is to empower creativity through AI. To achieve this, we must ensure our platform is a safe, respectful, and positive environment for all users. This Code of Conduct applies to all content created, uploaded, or generated on Creator Surge A.I, including AI influencers, their generated content, and user interactions.</p>
 
           <h3>3. Safety and Respectful Interaction</h3>
           <h4>3.1. Hate Speech and Hateful Behavior</h4>
@@ -46,7 +46,7 @@ export default function TermsOfServicePage() {
           <h4>3.2. Harassment and Bullying</h4>
           <p>Do not engage in or create content that targets individuals with abuse, threats, or humiliation. This includes creating AI influencers designed to bully or harass real people or using the direct messaging feature to send unwanted, offensive messages.</p>
           <h4>3.3. Dangerous Content and Self-Harm</h4>
-          <p>Content that glorifies, promotes, or provides instructions for self-harm, suicide, or dangerous acts is strictly prohibited. You may not use AI Creator Surge to generate content that could realistically lead to physical harm.</p>
+          <p>Content that glorifies, promotes, or provides instructions for self-harm, suicide, or dangerous acts is strictly prohibited. You may not use Creator Surge A.I to generate content that could realistically lead to physical harm.</p>
           <h4>3.4. Nudity and Sexually Explicit Content</h4>
           <p>Do not create or upload content that is pornographic or sexually explicit. While artistic and non-sexual nudity may be permitted in some contexts, we reserve the right to remove any content we deem inappropriate. The creation of AI-generated explicit material, especially involving realistic depictions, is forbidden.</p>
 
@@ -54,7 +54,7 @@ export default function TermsOfServicePage() {
           <h4>4.1. Impersonation and Deceptive Content</h4>
           <p>Do not impersonate other individuals, brands, or organizations in a way that is intended to deceive. While creating AI influencers involves crafting a persona, you may not use them to fraudulently represent a real person or entity without permission. AI-generated content that is indistinguishable from reality (deepfakes) must not be used for malicious deception, such as spreading misinformation or creating non-consensual imagery.</p>
           <h4>4.2. Spam and Misleading Schemes</h4>
-          <p>Do not use AI Creator Surge to generate spam, engage in phishing, or promote fraudulent financial schemes. The platform is for creative purposes, not for deceptive mass-messaging or financial fraud.</p>
+          <p>Do not use Creator Surge A.I to generate spam, engage in phishing, or promote fraudulent financial schemes. The platform is for creative purposes, not for deceptive mass-messaging or financial fraud.</p>
           <h4>4.3. Misinformation</h4>
           <p>Do not use our tools to create and spread harmful misinformation that could cause real-world harm, such as content that undermines civic processes (e.g., elections) or public health and safety.</p>
 
@@ -69,7 +69,7 @@ export default function TermsOfServicePage() {
           <h4>6.3. Webhook for Credit Allocation</h4>
           <p>Upon a successful payment via Stripe, a webhook notifies our system. We then automatically and securely update your account balance with the purchased number of credits. This process typically occurs within moments of a successful transaction.</p>
           <h4>6.4. Credit Usage and Refunds</h4>
-          <p>Credits are non-refundable and have no cash value outside of the AI Creator Surge platform. They are used to pay for the computational resources required for AI generation tasks. The number of credits required for each task may vary and will be displayed before you confirm the action.</p>
+          <p>Credits are non-refundable and have no cash value outside of the Creator Surge A.I platform. They are used to pay for the computational resources required for AI generation tasks. The number of credits required for each task may vary and will be displayed before you confirm the action.</p>
 
           <h3>7. User-Generated Content</h3>
           <p>You retain ownership of the content you create and upload to the Service ("User Content"). However, by using the Service, you grant us a worldwide, non-exclusive, royalty-free license to use, reproduce, modify, and display your User Content solely for the purpose of operating and providing the Service to you.</p>
@@ -90,7 +90,7 @@ export default function TermsOfServicePage() {
           <p>We may terminate or suspend your account at any time, without prior notice or liability, for any reason, including if you breach these Terms. Upon termination, your right to use the Service will immediately cease.</p>
 
           <h3>11. Disclaimers and Limitation of Liability</h3>
-          <p>The Service is provided "as is" without any warranties. We do not guarantee that the Service will be error-free or that the content generated will be accurate or suitable for any purpose. In no event shall AI Creator Surge be liable for any indirect, incidental, or consequential damages arising out of your use of the Service.</p>
+          <p>The Service is provided "as is" without any warranties. We do not guarantee that the Service will be error-free or that the content generated will be accurate or suitable for any purpose. In no event shall Creator Surge A.I be liable for any indirect, incidental, or consequential damages arising out of your use of the Service.</p>
 
           <h3>12. Changes to Terms</h3>
           <p>We reserve the right to modify these Terms at any time. We will notify you of any changes by posting the new Terms on this page. Your continued use of the Service after any such changes constitutes your acceptance of the new Terms.</p>

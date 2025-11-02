@@ -89,7 +89,7 @@ const MainSidebar = () => {
         <div className="flex items-center gap-2 p-2">
           <Icons.logo className="w-8 h-8 text-primary" />
           <div className="flex flex-col">
-            <span className="text-lg font-semibold tracking-tight font-headline">AI Creator Surge</span>
+            <span className="text-lg font-semibold tracking-tight font-headline">Creator Surge A.I</span>
           </div>
         </div>
       </SidebarHeader>

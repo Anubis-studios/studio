@@ -5,7 +5,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import Footer from '@/components/footer';
 
 export const metadata: Metadata = {
-  title: 'AI Creator Surge',
+  title: 'Creator Surge A.I',
   description: 'The all-in-one AI hub for creators to build, manage, and deploy AI influencers with zero code.',
   manifest: '/manifest.json',
 };
