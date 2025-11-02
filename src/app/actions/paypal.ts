@@ -5,7 +5,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load environment variables from .env file
+// Load environment variables from .env file in the project root
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 
@@ -26,7 +26,8 @@ async function getPayPalAccessToken() {
     const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
 
     if (!clientId || !clientSecret) {
-        throw new Error('PayPal client ID or secret is not configured in environment variables.');
+        console.error('PayPal credentials missing from environment variables.');
+        throw new Error('PayPal client ID or secret is not configured.');
     }
     
     const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
