@@ -126,12 +126,19 @@
         "platform": {
           "type": "string",
           "description": "The platform for the project (e.g., Telegram, WebApp, Discord).",
-          "enum": ["Telegram", "WebApp", "Discord"]
+          "enum": [
+            "Telegram",
+            "WebApp",
+            "Discord"
+          ]
         },
         "status": {
-            "type": "string",
-            "description": "The status of the project (e.g., Active, Inactive).",
-            "enum": ["Active", "Inactive"]
+          "type": "string",
+          "description": "The status of the project (e.g., Active, Inactive).",
+          "enum": [
+            "Active",
+            "Inactive"
+          ]
         },
         "aiInfluencerIds": {
           "type": "array",
@@ -142,7 +149,6 @@
         }
       },
       "required": [
-        "id",
         "name",
         "userId",
         "platform"

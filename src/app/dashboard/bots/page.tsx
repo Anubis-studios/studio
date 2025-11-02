@@ -1,21 +1,65 @@
 'use client';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import DashboardHeader from '@/components/dashboard-header';
-import { PlusCircle, Bot, Zap, Settings, Loader2 } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  PlusCircle,
+  Bot,
+  Zap,
+  Settings,
+  Loader2,
+  Trash2,
+} from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import {
+  useUser,
+  useFirestore,
+  useMemoFirebase,
+  updateDocumentNonBlocking,
+  deleteDocumentNonBlocking,
+} from '@/firebase';
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const botSchema = z.object({
   name: z.string().min(1, 'Bot name is required.'),
@@ -38,8 +82,11 @@ export default function BotsPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedBot, setSelectedBot] = useState<Project | null>(null);
+  const [isConfigDialogOpen, setIsConfigDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const { control, handleSubmit, reset } = useForm<BotFormData>({
+  const createForm = useForm<BotFormData>({
     resolver: zodResolver(botSchema),
     defaultValues: {
       name: '',
@@ -47,129 +94,275 @@ export default function BotsPage() {
       description: '',
     },
   });
-  
+
+  const editForm = useForm<BotFormData>({
+    resolver: zodResolver(botSchema),
+  });
+
   const projectsCollectionRef = useMemoFirebase(() => {
-      if (!user || !firestore) return null;
-      return collection(firestore, `users/${user.uid}/projects`);
+    if (!user || !firestore) return null;
+    return collection(firestore, `users/${user.uid}/projects`);
   }, [user, firestore]);
 
-  const { data: bots, isLoading: isLoadingBots } = useCollection<Project>(projectsCollectionRef);
+  const { data: bots, isLoading: isLoadingBots } =
+    useCollection<Project>(projectsCollectionRef);
 
   const handleCreateBot = async (data: BotFormData) => {
     if (!user || !projectsCollectionRef) {
-        toast({ variant: 'destructive', title: 'You must be logged in to create a bot.' });
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'You must be logged in to create a bot.',
+      });
+      return;
     }
-    
+
     setIsSubmitting(true);
-    
+
     try {
-        await addDoc(projectsCollectionRef, {
-            ...data,
-            userId: user.uid,
-            status: 'Active',
-            createdAt: serverTimestamp(),
-        });
-        toast({ title: 'Bot project created!', description: `${data.name} is ready.` });
-        reset();
+      await addDoc(projectsCollectionRef, {
+        ...data,
+        userId: user.uid,
+        status: 'Active',
+        createdAt: serverTimestamp(),
+      });
+      toast({ title: 'Bot project created!', description: `${data.name} is ready.` });
+      createForm.reset();
     } catch (error: any) {
-        console.error("Error creating bot:", error);
-        toast({ variant: 'destructive', title: 'Error creating bot', description: error.message });
+      console.error('Error creating bot:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error creating bot',
+        description: error.message,
+      });
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="flex flex-col h-full">
-      <DashboardHeader title="Bot & Mini App Builder" />
-      <main className="flex-1 p-4 md:p-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-headline">Your Bots & Mini Apps</h1>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Create New
-          </Button>
-        </div>
+  const openConfigDialog = (bot: Project) => {
+    setSelectedBot(bot);
+    editForm.reset({
+        name: bot.name,
+        platform: bot.platform,
+        description: bot.description || '',
+    });
+    setIsConfigDialogOpen(true);
+  };
+  
+  const handleUpdateBot = (data: BotFormData) => {
+      if (!user || !firestore || !selectedBot) return;
 
-        <Tabs defaultValue="bots">
-          <TabsList>
-            <TabsTrigger value="bots">My Bots</TabsTrigger>
-            <TabsTrigger value="create">Create New</TabsTrigger>
-          </TabsList>
-          <TabsContent value="bots">
-            {isLoadingBots ? (
-                 <div className="flex justify-center items-center p-12">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                 </div>
-            ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {bots && bots.map((bot) => (
-                    <Card key={bot.id} className="bg-card/60 backdrop-blur-xl border-border/30">
-                    <CardHeader>
-                        <div className="flex items-center justify-between">
-                        <CardTitle className="flex items-center gap-2">
-                            <Bot />
-                            {bot.name}
-                        </CardTitle>
-                        <span className={`px-2 py-1 text-xs rounded-full ${bot.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                            {bot.status}
-                        </span>
-                        </div>
-                        <CardDescription>Platform: {bot.platform}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Configure
-                        </Button>
-                        <Button variant="default" size="sm">
-                        <Zap className="mr-2 h-4 w-4" />
-                        Launch
-                        </Button>
-                    </CardContent>
-                    </Card>
-                ))}
+      const botDocRef = doc(firestore, `users/${user.uid}/projects/${selectedBot.id}`);
+      updateDocumentNonBlocking(botDocRef, data);
+      
+      toast({ title: "Bot Updated", description: `${data.name} has been successfully updated.` });
+      setIsConfigDialogOpen(false);
+      setSelectedBot(null);
+  }
+
+  const handleDeleteBot = () => {
+    if (!user || !firestore || !selectedBot) return;
+
+    const botDocRef = doc(firestore, `users/${user.uid}/projects/${selectedBot.id}`);
+    deleteDocumentNonBlocking(botDocRef);
+    
+    toast({ title: "Bot Deleted", description: `${selectedBot.name} has been deleted.` });
+    setIsDeleteDialogOpen(false);
+    setIsConfigDialogOpen(false);
+    setSelectedBot(null);
+  };
+
+  return (
+    <>
+      <div className="flex flex-col h-full">
+        <DashboardHeader title="Bot & Mini App Builder" />
+        <main className="flex-1 p-4 md:p-6 space-y-6">
+          <Tabs defaultValue="bots" className="space-y-4">
+            <TabsList>
+              <TabsTrigger value="bots">My Bots</TabsTrigger>
+              <TabsTrigger value="create">Create New</TabsTrigger>
+            </TabsList>
+            <TabsContent value="bots">
+              {isLoadingBots ? (
+                <div className="flex justify-center items-center p-12">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
-            )}
-            {!isLoadingBots && (!bots || bots.length === 0) && (
+              ) : (
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {bots &&
+                    bots.map((bot) => (
+                      <Card
+                        key={bot.id}
+                        className="bg-card/60 backdrop-blur-xl border-border/30"
+                      >
+                        <CardHeader>
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="flex items-center gap-2">
+                              <Bot />
+                              {bot.name}
+                            </CardTitle>
+                            <span
+                              className={`px-2 py-1 text-xs rounded-full ${
+                                bot.status === 'Active'
+                                  ? 'bg-green-500/20 text-green-400'
+                                  : 'bg-red-500/20 text-red-400'
+                              }`}
+                            >
+                              {bot.status}
+                            </span>
+                          </div>
+                          <CardDescription>
+                            Platform: {bot.platform}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openConfigDialog(bot)}
+                          >
+                            <Settings className="mr-2 h-4 w-4" />
+                            Configure
+                          </Button>
+                          <Button variant="default" size="sm">
+                            <Zap className="mr-2 h-4 w-4" />
+                            Launch
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+                </div>
+              )}
+              {!isLoadingBots && (!bots || bots.length === 0) && (
                 <Card className="bg-card/60 backdrop-blur-xl border-border/30 mt-4">
-                    <CardContent className="p-12 text-center text-muted-foreground">
-                        You haven't created any bots yet.
-                    </CardContent>
+                  <CardContent className="p-12 text-center text-muted-foreground">
+                    You haven't created any bots yet. Get started by clicking the 'Create New' tab.
+                  </CardContent>
                 </Card>
-            )}
-          </TabsContent>
-          <TabsContent value="create">
-            <Card className="max-w-2xl mx-auto bg-card/60 backdrop-blur-xl border-border/30">
-              <CardHeader>
-                <CardTitle>Create a New Bot or Mini App</CardTitle>
-                <CardDescription>
-                  Fill out the details below to get started.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit(handleCreateBot)} className="space-y-4">
-                   <Controller
-                        name="name"
-                        control={control}
-                        render={({ field, fieldState }) => (
-                            <div className="space-y-2">
-                                <Label htmlFor="bot-name">Bot Name</Label>
-                                <Input id="bot-name" placeholder="e.g., MyAwesomeBot" {...field} />
-                                {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
-                            </div>
-                        )}
+              )}
+            </TabsContent>
+            <TabsContent value="create">
+              <Card className="max-w-2xl mx-auto bg-card/60 backdrop-blur-xl border-border/30">
+                <CardHeader>
+                  <CardTitle>Create a New Bot or Mini App</CardTitle>
+                  <CardDescription>
+                    Fill out the details below to get started.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form
+                    onSubmit={createForm.handleSubmit(handleCreateBot)}
+                    className="space-y-4"
+                  >
+                    <Controller
+                      name="name"
+                      control={createForm.control}
+                      render={({ field, fieldState }) => (
+                        <div className="space-y-2">
+                          <Label htmlFor="bot-name">Bot Name</Label>
+                          <Input
+                            id="bot-name"
+                            placeholder="e.g., MyAwesomeBot"
+                            {...field}
+                          />
+                          {fieldState.error && (
+                            <p className="text-sm text-destructive">
+                              {fieldState.error.message}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     />
-                  <Controller
+                    <Controller
+                      name="platform"
+                      control={createForm.control}
+                      render={({ field }) => (
+                        <div className="space-y-2">
+                          <Label htmlFor="bot-type">Project Type</Label>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                          >
+                            <SelectTrigger id="bot-type">
+                              <SelectValue placeholder="Select a project type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Telegram">
+                                Telegram Bot
+                              </SelectItem>
+                              <SelectItem value="WebApp">
+                                Mini App (WebApp)
+                              </SelectItem>
+                              <SelectItem value="Discord">
+                                Discord Bot
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    />
+                    <Controller
+                      name="description"
+                      control={createForm.control}
+                      render={({ field }) => (
+                        <div className="space-y-2">
+                          <Label htmlFor="bot-description">Description</Label>
+                          <Textarea
+                            id="bot-description"
+                            placeholder="Describe what your bot or mini app does."
+                            {...field}
+                          />
+                        </div>
+                      )}
+                    />
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting && (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      )}
+                      Create Project
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </main>
+      </div>
+
+    {/* Configuration Dialog */}
+    <Dialog open={isConfigDialogOpen} onOpenChange={setIsConfigDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Configure {selectedBot?.name}</DialogTitle>
+                <DialogDescription>
+                    Update the details for your bot project.
+                </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={editForm.handleSubmit(handleUpdateBot)} className="space-y-4 py-4">
+                 <Controller
+                    name="name"
+                    control={editForm.control}
+                    render={({ field, fieldState }) => (
+                        <div className="space-y-2">
+                            <Label>Bot Name</Label>
+                            <Input {...field} />
+                            {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
+                        </div>
+                    )}
+                />
+                <Controller
                     name="platform"
-                    control={control}
+                    control={editForm.control}
                     render={({ field }) => (
-                         <div className="space-y-2">
-                            <Label htmlFor="bot-type">Project Type</Label>
+                        <div className="space-y-2">
+                            <Label>Project Type</Label>
                             <Select onValueChange={field.onChange} value={field.value}>
-                                <SelectTrigger id="bot-type">
-                                    <SelectValue placeholder="Select a project type" />
+                                <SelectTrigger>
+                                    <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="Telegram">Telegram Bot</SelectItem>
@@ -179,31 +372,50 @@ export default function BotsPage() {
                             </Select>
                         </div>
                     )}
-                  />
-                  <Controller
-                        name="description"
-                        control={control}
-                        render={({ field }) => (
-                            <div className="space-y-2">
-                                <Label htmlFor="bot-description">Description</Label>
-                                <Textarea
-                                id="bot-description"
-                                placeholder="Describe what your bot or mini app does."
-                                {...field}
-                                />
-                            </div>
-                        )}
-                    />
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Create Project
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </main>
-    </div>
+                />
+                 <Controller
+                    name="description"
+                    control={editForm.control}
+                    render={({ field }) => (
+                        <div className="space-y-2">
+                            <Label>Description</Label>
+                            <Textarea {...field} />
+                        </div>
+                    )}
+                />
+                 <DialogFooter className="!mt-8 flex-col-reverse sm:flex-row gap-2 sm:gap-0">
+                    <Button type="button" variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
+                        <Trash2 className="mr-2" />
+                        Delete
+                    </Button>
+                    <div className="flex-1" />
+                    <DialogClose asChild>
+                        <Button type="button" variant="outline">Cancel</Button>
+                    </DialogClose>
+                    <Button type="submit">Save Changes</Button>
+                </DialogFooter>
+            </form>
+        </DialogContent>
+    </Dialog>
+
+    {/* Delete Confirmation Dialog */}
+     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the
+                    bot project "{selectedBot?.name}" and all of its associated data.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteBot} className="bg-destructive hover:bg-destructive/90">
+                    Yes, delete it
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
