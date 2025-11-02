@@ -182,7 +182,8 @@
       "password",
       "anonymous",
       "google.com",
-      "phone"
+      "phone",
+      "facebook.com"
     ]
   },
   "firestore": {
@@ -205,7 +206,7 @@
       },
       {
         "path": "/users/{userId}/projects/{projectId}",
-        "definition":.
+        "definition": {
           "entityName": "Project",
           "schema": {
             "$ref": "#/backend/entities/Project"

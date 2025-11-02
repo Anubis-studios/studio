@@ -9,6 +9,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
+  FacebookAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
@@ -107,6 +108,36 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     }
   };
 
+  const handleFacebookSignIn = async () => {
+    setLoading(true);
+    if (!auth) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication not ready',
+        description: 'Firebase auth is not initialized.',
+      });
+      setLoading(false);
+      return;
+    }
+    try {
+      const provider = new FacebookAuthProvider();
+      await signInWithPopup(auth, provider);
+      toast({ title: 'Login Successful', description: 'Welcome!' });
+      router.push('/dashboard');
+    } catch (error: any) {
+      if (error.code === 'auth/popup-closed-by-user') {
+        return;
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Facebook Sign-In Failed',
+        description: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  return { form, onSubmit, loading, handleGoogleSignIn };
+
+  return { form, onSubmit, loading, handleGoogleSignIn, handleFacebookSignIn };
 };
