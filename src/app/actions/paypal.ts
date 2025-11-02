@@ -2,36 +2,12 @@
 
 import { initializeFirebase } from '@/firebase/server-init';
 import { FieldValue } from 'firebase-admin/firestore';
-import fs from 'fs';
+import dotenv from 'dotenv';
 import path from 'path';
 
-// Helper function to parse .env file
-function getPayPalCredentials() {
-  try {
-    const envPath = path.resolve(process.cwd(), '.env');
-    const envFileContent = fs.readFileSync(envPath, { encoding: 'utf8' });
-    const envVars = envFileContent.split('\n').reduce((acc, line) => {
-      const [key, ...valueParts] = line.split('=');
-      if (key && valueParts.length > 0) {
-        const value = valueParts.join('=').trim();
-        acc[key.trim()] = value;
-      }
-      return acc;
-    }, {} as Record<string, string>);
+// Load environment variables from .env file
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
-    const clientId = envVars['PAYPAL_CLIENT_ID'];
-    const clientSecret = envVars['PAYPAL_CLIENT_SECRET'];
-
-    if (!clientId || !clientSecret) {
-      throw new Error('.env file is missing PAYPAL_CLIENT_ID or PAYPAL_CLIENT_SECRET');
-    }
-    
-    return { clientId, clientSecret };
-  } catch (error) {
-    console.error("Failed to read or parse .env file:", error);
-    throw new Error("Server configuration error: Could not load PayPal credentials.");
-  }
-}
 
 const PAYPAL_API_BASE = 'https://api.sandbox.paypal.com';
 
@@ -46,7 +22,13 @@ const priceToCreditsMap: Record<string, number> = {
 const PRICE_PER_CREDIT = 0.15;
 
 async function getPayPalAccessToken() {
-    const { clientId, clientSecret } = getPayPalCredentials();
+    const clientId = process.env.PAYPAL_CLIENT_ID;
+    const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+
+    if (!clientId || !clientSecret) {
+        throw new Error('PayPal client ID or secret is not configured in environment variables.');
+    }
+    
     const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
     
     const response = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
