@@ -76,21 +76,28 @@ service cloud.firestore {
         /**
          * @description Controls access to project documents.
          * @path /users/{userId}/projects/{projectId}
-         * @allow (create) Signed-in user creates a project under their profile.
          * @allow (get) Signed-in user can read their own project.
-         * @allow (list) Signed-in user can list their own projects.
          * @allow (update) Signed-in user can update their own project.
          * @allow (delete) Signed-in user can delete their own project.
-         * @deny (create) Non-signed-in user attempts to create a project.
-         * @deny (create) Signed-in user attempts to create a project under another user's profile.
          * @deny (update) Signed-in user attempts to update another user's project.
          * @principle Enforces document ownership for writes; restricts reads to the owner.
          */
-        allow list: if isOwner(userId);
         allow get: if isOwner(userId);
-        allow create: if isOwner(userId) && request.resource.data.userId == userId;
         allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
         allow delete: if isExistingOwner(userId);
+      }
+      
+      match /projects/{project} {
+         /**
+         * @description Controls collection-level access for projects.
+         * @path /users/{userId}/projects
+         * @allow (list) Signed-in user can list their own projects.
+         * @allow (create) Signed-in user can create a project under their profile.
+         * @deny (create) Non-signed-in user attempts to create a project.
+         * @deny (create) Signed-in user attempts to create a project under another user's profile.
+         */
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
       }
 
       match /ai_influencers/{aiInfluencerId} {
