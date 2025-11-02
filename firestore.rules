@@ -72,12 +72,13 @@ service cloud.firestore {
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
 
-      match /users/{userId}/projects/{projectId} {
+      match /projects/{projectId} {
         /**
          * @description Controls access to project documents.
          * @path /users/{userId}/projects/{projectId}
          * @allow (create) Signed-in user creates a project under their profile.
          * @allow (get) Signed-in user can read their own project.
+         * @allow (list) Signed-in user can list their own projects.
          * @allow (update) Signed-in user can update their own project.
          * @allow (delete) Signed-in user can delete their own project.
          * @deny (create) Non-signed-in user attempts to create a project.
@@ -85,14 +86,14 @@ service cloud.firestore {
          * @deny (update) Signed-in user attempts to update another user's project.
          * @principle Enforces document ownership for writes; restricts reads to the owner.
          */
-        allow get: if isOwner(userId);
         allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
         allow create: if isOwner(userId) && request.resource.data.userId == userId;
         allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
         allow delete: if isExistingOwner(userId);
       }
 
-      match /users/{userId}/ai_influencers/{aiInfluencerId} {
+      match /ai_influencers/{aiInfluencerId} {
         /**
          * @description Controls access to AI influencer documents.
          * @path /users/{userId}/ai_influencers/{aiInfluencerId}
@@ -111,7 +112,7 @@ service cloud.firestore {
         allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
         allow delete: if isExistingOwner(userId);
 
-        match /users/{userId}/ai_influencers/{aiInfluencerId}/generated_content/{generatedContentId} {
+        match /generated_content/{generatedContentId} {
           /**
            * @description Controls access to generated content documents.
            * @path /users/{userId}/ai_influencers/{aiInfluencerId}/generated_content/{generatedContentId}
