@@ -13,6 +13,7 @@ import TextContentTool from '@/components/ai-tools/text-content-tool';
 import AgentOrchestratorTool from '@/components/ai-tools/agent-orchestrator-tool';
 import TalkingHeadVideoTool from '@/components/ai-tools/talking-head-video-tool';
 import TravelItineraryTool from '@/components/ai-tools/travel-itinerary-tool';
+import WebsiteBuilderTool from '@/components/ai-tools/website-builder-tool';
 
 const toolComponentMap: Record<string, React.ComponentType> = {
   'Image Generators': ImageGeneratorTool,
@@ -20,6 +21,7 @@ const toolComponentMap: Record<string, React.ComponentType> = {
   'Writing Generators': TextContentTool,
   'AI Agents': AgentOrchestratorTool,
   'MagicTrips': TravelItineraryTool,
+  'AI Website Architect': WebsiteBuilderTool,
 };
 
 const findTool = (toolId: string) => {
@@ -39,7 +41,6 @@ const findTool = (toolId: string) => {
 export default function AiToolDetailsPage() {
   const params = useParams();
   const toolId = params.toolId as string;
-
   const tool = findTool(toolId);
 
   const ToolComponent = tool ? toolComponentMap[tool.name] : null;
@@ -73,7 +74,7 @@ export default function AiToolDetailsPage() {
     <div className="flex flex-col h-full">
       <DashboardHeader title={tool.name} />
       <main className="flex-1 p-4 md:p-6">
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="max-w-6xl mx-auto space-y-6">
             <Button variant="outline" asChild>
                 <Link href="/dashboard/ai-tools">
                     <ArrowLeft className="mr-2" />
