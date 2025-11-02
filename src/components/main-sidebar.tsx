@@ -161,7 +161,7 @@ const MainSidebar = () => {
             </SidebarMenuButton>
           </SidebarMenuItem>
            <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname === '/dashboard/ai-tools'} tooltip={{ children: 'AI Tools' }}>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/ai-tools')} tooltip={{ children: 'AI Tools' }}>
               <Link href="/dashboard/ai-tools">
                 <Wand2 />
                 <span>AI Tools</span>

@@ -27,11 +27,12 @@ export default function AgentOrchestratorTool() {
 
     const newMessages: Message[] = [...messages, { role: 'user', content: command }];
     setMessages(newMessages);
+    const currentCommand = command;
     setCommand('');
     setIsLoading(true);
 
     try {
-      const result = await orchestrateAIAgent({ command, userId: user.uid });
+      const result = await orchestrateAIAgent({ command: currentCommand, userId: user.uid });
       setMessages([...newMessages, { role: 'agent', content: result.executionResult }]);
     } catch (error: any) {
       console.error('Orchestration Error:', error);
@@ -85,6 +86,12 @@ export default function AgentOrchestratorTool() {
                 placeholder="e.g., 'Plan a 7-day content calendar for a fitness influencer...'"
                 className="flex-1"
                 disabled={!user}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleCommandSubmit(e);
+                  }
+                }}
                 />
                 <Button type="submit" disabled={isLoading || !command.trim() || !user} size="icon">
                     <Send className="h-4 w-4" />
