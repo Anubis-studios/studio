@@ -11,7 +11,7 @@ export default function Footer() {
           <div className="col-span-2 lg:col-span-1">
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Need help?</h3>
             <p className="mt-4 text-base text-foreground">
-              Reach us at: <a href="mailto:contact@adcreative.ai" className="hover:text-primary">contact@adcreative.ai</a>
+              Reach us at: <a href="mailto:epticwolf27@gmail.com" className="hover:text-primary">epticwolf27@gmail.com</a>
             </p>
           </div>
           <div className="mt-12 md:mt-0">
