@@ -1,3 +1,4 @@
+
 'use client';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -67,17 +68,17 @@ function CreditsPage() {
               </CardHeader>
               <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {creditBundles.map((bundle) => (
-                      <Card key={bundle.name} className="flex flex-col">
-                          <CardHeader>
+                      <Card key={bundle.name} className="flex flex-col bg-background/50">
+                          <CardHeader className="flex-1">
                               <CardTitle>{bundle.name}</CardTitle>
-                              <CardDescription className="text-3xl font-bold text-primary">{bundle.price}</CardDescription>
+                              <p className="text-3xl font-bold text-primary pt-2">{bundle.price}</p>
                                <p className="text-sm text-muted-foreground">{bundle.credits} credits</p>
                           </CardHeader>
                           <CardContent className="flex-1 space-y-3">
                              {bundle.features.map(feature => (
                                  <div key={feature} className="flex items-center gap-2">
                                      <CheckCircle className="h-4 w-4 text-green-500" />
-                                     <span className="text-sm">{feature}</span>
+                                     <span className="text-sm text-muted-foreground">{feature}</span>
                                  </div>
                              ))}
                           </CardContent>
@@ -89,8 +90,8 @@ function CreditsPage() {
                                     client-reference-id={user.uid}
                                 />
                             ) : (
-                                <div className="text-center text-sm text-muted-foreground p-4 bg-muted rounded-md">
-                                    This product is not available.
+                                <div className="text-center text-xs text-muted-foreground p-3 bg-muted rounded-md h-[40px] flex items-center justify-center">
+                                    Product not available.
                                 </div>
                             )}
                           </div>
