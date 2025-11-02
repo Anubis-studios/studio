@@ -48,7 +48,7 @@ const generateTalkingHeadVideoFlow = ai.defineFlow(
     // Placeholder implementation using Veo (since Runway Gen-3 and Pika Labs APIs are not directly available).
     // This demonstrates how to integrate image and text for video generation with available Genkit plugins.
 
-    const {operation} = await ai.generate({
+    let {operation} = await ai.generate({
       model: 'googleai/veo-2.0-generate-001',
       prompt: [
         {
