@@ -8,7 +8,6 @@ import DashboardHeader from '@/components/dashboard-header';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { createStripeCheckoutSession } from '@/app/actions/stripe';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,7 +18,7 @@ const creditBundles = [
     name: 'Starter Pack',
     credits: 100,
     price: 3.00,
-    currency: 'gbp',
+    currency: 'GBP',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || '',
     features: ['Generate ~20 text posts', 'Generate ~20 images'],
@@ -28,7 +27,7 @@ const creditBundles = [
     name: 'Creator Bundle',
     credits: 500,
     price: 50,
-    currency: 'gbp',
+    currency: 'GBP',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || '',
     features: ['Generate ~500 text posts', 'Generate ~125 images', 'Create 2 AI influencers'],
@@ -38,7 +37,7 @@ const creditBundles = [
     name: 'Pro Pack',
     credits: 750,
     price: 75,
-    currency: 'gbp',
+    currency: 'GBP',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_PRO_PACK || '',
     features: ['Generate ~750 text posts', 'Generate ~200 images', 'Create 5 AI influencers'],
@@ -47,7 +46,7 @@ const creditBundles = [
     name: 'Agency Power',
     credits: 4000,
     price: 200,
-    currency: 'gbp',
+    currency: 'GBP',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || '',
     features: ['Generate ~4000 text posts', 'Generate ~1000 images', 'Create 10 AI influencers'],
@@ -56,7 +55,7 @@ const creditBundles = [
     name: 'Studio Plan',
     credits: 9500,
     price: 400,
-    currency: 'gbp',
+    currency: 'GBP',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_STUDIO_PLAN || '',
     features: ['Generate ~9500 text posts', 'Generate ~2375 images', 'Unlimited AI influencers', 'API Access'],
@@ -106,42 +105,6 @@ export default function CreditsPage() {
     }
   }, [customCreditAmount]);
 
-  const handlePurchase = async (priceId: string, currency: string) => {
-    if (!user) {
-      toast({ variant: 'destructive', title: 'You must be logged in to purchase credits.' });
-      return;
-    }
-    
-    if (!priceId || priceId.startsWith('price_...')) {
-        toast({
-            variant: 'destructive',
-            title: 'Stripe Price ID not configured',
-            description: 'Please set the Stripe Price IDs in your .env file.',
-        });
-        return;
-    }
-
-    setLoadingPriceId(priceId);
-
-    try {
-      const { sessionId, url } = await createStripeCheckoutSession({
-        priceId,
-        userId: user.uid,
-        currency,
-      });
-
-      if (url) {
-        window.location.href = url;
-      } else {
-        toast({ variant: 'destructive', title: 'Could not create a checkout session.' });
-      }
-    } catch (error) {
-      console.error(error);
-      toast({ variant: 'destructive', title: 'An error occurred during purchase.' });
-    } finally {
-      setLoadingPriceId(null);
-    }
-  };
 
   const handleCustomCreditSelect = (value: string) => {
     if (value === 'custom') {
@@ -205,10 +168,8 @@ export default function CreditsPage() {
                     </ul>
                     <Button
                       className="w-full"
-                      onClick={() => handlePurchase(bundle.priceId, bundle.currency)}
-                      disabled={loadingPriceId === bundle.priceId}
                     >
-                      {loadingPriceId === bundle.priceId ? 'Processing...' : 'Purchase Bundle'}
+                      Purchase with PayPal
                     </Button>
                   </CardContent>
                 </Card>
@@ -255,7 +216,7 @@ export default function CreditsPage() {
               )}
                <Button className="w-full" disabled={!customCreditAmount || !!creditError}>
                 Buy {customCreditAmount && !creditError ? `${parseInt(customCreditAmount).toLocaleString()} Credits` : 'Credits'}
-                {formattedCustomPrice && ` for ${formattedCustomPrice}`}
+                {formattedCustomPrice && ` for ${formattedCustomPrice}`} with PayPal
               </Button>
             </CardContent>
           </Card>

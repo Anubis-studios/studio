@@ -1,96 +1,68 @@
-
-import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
-import { getFirestore, doc, updateDoc, increment, collection, addDoc } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase/server-init';
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-  apiVersion: '2024-06-20',
-});
-
-const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
-
-// Mapping of Stripe Price IDs to the number of credits from environment variables
-const priceToCreditsMap: Record<string, number> = {
-  [process.env.PRICE_ID_STARTER_PACK as string]: 50,
-  [process.env.PRICE_ID_CREATOR_BUNDLE as string]: 500,
-  [process.env.PRICE_ID_PRO_PACK as string]: 750,
-  [process.env.PRICE_ID_AGENCY_POWER as string]: 4000,
-  [process.env.PRICE_ID_STUDIO_PLAN as string]: 9500,
-};
-
-
-export async function POST(req: NextRequest) {
-  const sig = req.headers.get('stripe-signature') as string;
-  const body = await req.text();
-
-  let event: Stripe.Event;
-
-  try {
-    event = stripe.webhooks.constructEvent(body, sig, endpointSecret);
-  } catch (err: any) {
-    console.error(`Webhook signature verification failed: ${err.message}`);
-    return new NextResponse(`Webhook Error: ${err.message}`, { status: 400 });
+{
+  "name": "nextn",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack -p 9002",
+    "genkit:dev": "genkit start -- tsx src/ai/dev.ts",
+    "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts",
+    "build": "NODE_ENV=production next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@genkit-ai/google-genai": "^1.20.0",
+    "@genkit-ai/next": "^1.20.0",
+    "@hookform/resolvers": "^4.1.3",
+    "@paypal/react-paypal-js": "^8.5.0",
+    "@radix-ui/react-accordion": "^1.2.3",
+    "@radix-ui/react-alert-dialog": "^1.1.6",
+    "@radix-ui/react-avatar": "^1.1.3",
+    "@radix-ui/react-checkbox": "^1.1.4",
+    "@radix-ui/react-collapsible": "^1.1.11",
+    "@radix-ui/react-dialog": "^1.1.6",
+    "@radix-ui/react-dropdown-menu": "^2.1.6",
+    "@radix-ui/react-label": "^2.1.2",
+    "@radix-ui/react-menubar": "^1.1.6",
+    "@radix-ui/react-popover": "^1.1.6",
+    "@radix-ui/react-progress": "^1.1.2",
+    "@radix-ui/react-radio-group": "^1.2.3",
+    "@radix-ui/react-scroll-area": "^1.2.3",
+    "@radix-ui/react-select": "^2.1.6",
+    "@radix-ui/react-separator": "^1.1.2",
+    "@radix-ui/react-slider": "^1.2.3",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-switch": "^1.1.3",
+    "@radix-ui/react-tabs": "^1.1.3",
+    "@radix-ui/react-toast": "^1.2.6",
+    "@radix-ui/react-tooltip": "^1.1.8",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^3.6.0",
+    "dotenv": "^16.5.0",
+    "embla-carousel-react": "^8.6.0",
+    "firebase": "^11.9.1",
+    "genkit": "^1.20.0",
+    "lucide-react": "^0.475.0",
+    "next": "15.3.3",
+    "patch-package": "^8.0.0",
+    "react": "^18.3.1",
+    "react-day-picker": "^8.10.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.54.2",
+    "recharts": "^2.15.1",
+    "tailwind-merge": "^3.0.1",
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "genkit-cli": "^1.20.0",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
   }
-
-  // Initialize Firebase Admin SDK
-  const { firestore } = initializeFirebase();
-
-  // Handle the event
-  switch (event.type) {
-    case 'checkout.session.completed':
-      const session = event.data.object as Stripe.Checkout.Session;
-      
-      const userId = session.metadata?.userId;
-      if (!userId) {
-        console.error('Webhook Error: Missing userId in checkout session metadata.');
-        return new NextResponse('Webhook Error: Missing userId.', { status: 400 });
-      }
-
-      // Find the price ID from the line items. Stripe API might change, so this is a robust way.
-      const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
-      const priceId = lineItems.data[0]?.price?.id;
-
-      if (!priceId) {
-        console.error('Webhook Error: Missing priceId in line items.');
-        return new NextResponse('Webhook Error: Missing priceId.', { status: 400 });
-      }
-
-      const creditsToAdd = priceToCreditsMap[priceId];
-      if (creditsToAdd === undefined) {
-        // Handle custom credit purchases here if they are dynamic prices
-        // For this example, we assume only predefined bundles are used.
-        console.error(`Webhook Error: No credit amount found for priceId: ${priceId}`);
-        return new NextResponse(`Webhook Error: Unhandled priceId.`, { status: 400 });
-      }
-
-      try {
-        // Update user's credits
-        const userProfileRef = doc(firestore, 'users', userId);
-        await updateDoc(userProfileRef, {
-          credits: increment(creditsToAdd),
-        });
-
-        // Create a record of the transaction
-        const creditsCollectionRef = collection(firestore, `users/${userId}/credits`);
-        await addDoc(creditsCollectionRef, {
-          amount: creditsToAdd,
-          stripeChargeId: session.payment_intent,
-          createdAt: new Date(),
-          priceId: priceId,
-        });
-
-        console.log(`Successfully added ${creditsToAdd} credits to user ${userId}.`);
-
-      } catch (error) {
-        console.error(`Error updating Firestore for user ${userId}:`, error);
-        return new NextResponse('Internal ServerError', { status: 500 });
-      }
-      break;
-
-    default:
-      console.log(`Unhandled event type ${event.type}`);
-  }
-
-  return new NextResponse(null, { status: 200 });
 }
