@@ -9,13 +9,18 @@ import { generateImageVariants } from '@/ai/flows/generate-image-variants';
 import { useToast } from '@/hooks/use-toast';
 import { Sparkles, Download } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useUser } from '@/firebase';
 
 export default function ImageGeneratorTool() {
   const { toast } = useToast();
+  const { user } = useUser();
   const [prompt, setPrompt] = useState('');
   const [numVariants, setNumVariants] = useState(1);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  const costPerImage = 5;
+  const totalCost = numVariants * costPerImage;
 
   const handleGenerate = async () => {
     if (!prompt) {
@@ -27,6 +32,15 @@ export default function ImageGeneratorTool() {
       return;
     }
 
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to generate images.',
+      });
+      return;
+    }
+
     setIsLoading(true);
     setImageUrls([]);
 
@@ -34,14 +48,15 @@ export default function ImageGeneratorTool() {
       const result = await generateImageVariants({
         prompt: prompt,
         numVariants: numVariants,
+        userId: user.uid,
       });
       setImageUrls(result.imageUrls);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Image Generation Error:', error);
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
-        description: 'Could not generate images.',
+        description: error.message || 'Could not generate images.',
       });
     } finally {
       setIsLoading(false);
@@ -63,7 +78,7 @@ export default function ImageGeneratorTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary" />
-            Image Generator
+            Image Generator (Cost: {costPerImage} credits/image)
           </CardTitle>
           <CardDescription>
             Create stunning images from a text prompt.
@@ -72,14 +87,14 @@ export default function ImageGeneratorTool() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="prompt">Prompt</Label>
-            <Input id="prompt" placeholder="e.g., A majestic lion in a futuristic city" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+            <Input id="prompt" placeholder="e.g., A majestic lion in a futuristic city" value={prompt} onChange={(e) => setPrompt(e.target.value)} disabled={!user}/>
           </div>
           <div className="space-y-2">
             <Label htmlFor="variants">Number of Images</Label>
-            <Input id="variants" type="number" min="1" max="4" value={numVariants} onChange={(e) => setNumVariants(parseInt(e.target.value))} />
+            <Input id="variants" type="number" min="1" max="4" value={numVariants} onChange={(e) => setNumVariants(parseInt(e.target.value))} disabled={!user} />
           </div>
-          <Button onClick={handleGenerate} disabled={isLoading} className="w-full">
-            {isLoading ? 'Generating...' : 'Generate Images'}
+          <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
+            {isLoading ? 'Generating...' : `Generate for ${totalCost} credits`}
           </Button>
         </CardContent>
       </Card>

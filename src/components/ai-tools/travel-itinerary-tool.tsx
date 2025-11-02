@@ -10,20 +10,33 @@ import { generateTravelItinerary, type GenerateTravelItineraryOutput } from '@/a
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '../ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
+import { useUser } from '@/firebase';
 
 export default function TravelItineraryTool() {
   const { toast } = useToast();
+  const { user } = useUser();
   const [destination, setDestination] = useState('');
   const [duration, setDuration] = useState(7);
   const [interests, setInterests] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [itinerary, setItinerary] = useState<GenerateTravelItineraryOutput | null>(null);
 
+  const itineraryCost = 5;
+
   const handleGenerate = async () => {
     if (!destination || !duration) {
       toast({
         variant: 'destructive',
         title: 'Destination and duration are required',
+      });
+      return;
+    }
+
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to generate an itinerary.',
       });
       return;
     }
@@ -36,14 +49,15 @@ export default function TravelItineraryTool() {
         destination,
         duration,
         interests,
+        userId: user.uid,
       });
       setItinerary(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Itinerary Generation Error:', error);
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
-        description: 'Could not generate the travel itinerary.',
+        description: error.message || 'Could not generate the travel itinerary.',
       });
     } finally {
       setIsLoading(false);
@@ -56,7 +70,7 @@ export default function TravelItineraryTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Plane className="text-primary" />
-            Travel Itinerary Planner
+            Travel Planner (Cost: {itineraryCost} Credits)
           </CardTitle>
           <CardDescription>
             Plan your next adventure with a personalized AI-generated itinerary.
@@ -65,11 +79,11 @@ export default function TravelItineraryTool() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="destination">Destination</Label>
-            <Input id="destination" placeholder="e.g., Paris, France" value={destination} onChange={(e) => setDestination(e.target.value)} />
+            <Input id="destination" placeholder="e.g., Paris, France" value={destination} onChange={(e) => setDestination(e.target.value)} disabled={!user}/>
           </div>
            <div className="space-y-2">
             <Label htmlFor="duration">Duration (days)</Label>
-            <Input id="duration" type="number" min="1" value={duration} onChange={(e) => setDuration(parseInt(e.target.value))} />
+            <Input id="duration" type="number" min="1" value={duration} onChange={(e) => setDuration(parseInt(e.target.value))} disabled={!user}/>
           </div>
           <div className="space-y-2">
             <Label htmlFor="interests">Interests</Label>
@@ -78,10 +92,11 @@ export default function TravelItineraryTool() {
               placeholder="e.g., Art, history, cafes, museums"
               value={interests}
               onChange={(e) => setInterests(e.target.value)}
+              disabled={!user}
             />
           </div>
-          <Button onClick={handleGenerate} disabled={isLoading} className="w-full">
-            {isLoading ? 'Crafting your journey...' : 'Generate Itinerary'}
+          <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
+            {isLoading ? 'Crafting your journey...' : `Generate for ${itineraryCost} Credits`}
           </Button>
         </CardContent>
       </Card>

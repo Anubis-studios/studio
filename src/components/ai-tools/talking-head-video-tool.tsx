@@ -9,14 +9,18 @@ import { Film, Upload, Sparkles } from 'lucide-react';
 import { generateTalkingHeadVideo } from '@/ai/flows/generate-talking-head-video';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { useUser } from '@/firebase';
 
 export default function TalkingHeadVideoTool() {
   const { toast } = useToast();
+  const { user } = useUser();
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [script, setScript] = useState('');
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const videoCost = 50;
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -40,6 +44,15 @@ export default function TalkingHeadVideoTool() {
       return;
     }
 
+     if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to generate videos.',
+      });
+      return;
+    }
+
     setIsLoading(true);
     setGeneratedVideoUrl('');
 
@@ -51,6 +64,7 @@ export default function TalkingHeadVideoTool() {
         const result = await generateTalkingHeadVideo({
           image: imageDataUri,
           script: script,
+          userId: user.uid,
         });
         setGeneratedVideoUrl(result.videoUrl);
       } catch (error: any) {
@@ -81,7 +95,7 @@ export default function TalkingHeadVideoTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Film className="text-primary" />
-            Talking Head Video Generator
+            Talking Head Video (Cost: {videoCost} Credits)
           </CardTitle>
           <CardDescription>
             Create a lip-synced video from an image and a script.
@@ -90,7 +104,7 @@ export default function TalkingHeadVideoTool() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="image-upload">Headshot Image</Label>
-            <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} />
+            <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} disabled={!user}/>
             {imagePreview && (
               <div className="mt-2 relative w-32 h-32">
                 <Image src={imagePreview} alt="Image preview" layout="fill" objectFit="cover" className="rounded-md" />
@@ -105,10 +119,11 @@ export default function TalkingHeadVideoTool() {
               value={script}
               onChange={(e) => setScript(e.target.value)}
               rows={6}
+              disabled={!user}
             />
           </div>
-          <Button onClick={handleGenerate} disabled={isLoading} className="w-full">
-            {isLoading ? 'Generating Video...' : 'Generate Video'}
+          <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
+            {isLoading ? 'Generating Video...' : `Generate for ${videoCost} Credits`}
           </Button>
         </CardContent>
       </Card>

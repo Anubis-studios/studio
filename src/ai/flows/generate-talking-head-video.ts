@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { deductCredits } from '@/firebase/credits';
 
 const GenerateTalkingHeadVideoInputSchema = z.object({
   image: z
@@ -23,6 +24,7 @@ const GenerateTalkingHeadVideoInputSchema = z.object({
     .describe(
       'Optional: Base64 encoded audio data URI for voice cloning using ElevenLabs.  Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
+  userId: z.string().describe('The ID of the user requesting the generation.'),
 });
 export type GenerateTalkingHeadVideoInput = z.infer<typeof GenerateTalkingHeadVideoInputSchema>;
 
@@ -38,6 +40,8 @@ export async function generateTalkingHeadVideo(
   return generateTalkingHeadVideoFlow(input);
 }
 
+const VIDEO_GENERATION_COST = 50;
+
 const generateTalkingHeadVideoFlow = ai.defineFlow(
   {
     name: 'generateTalkingHeadVideoFlow',
@@ -45,8 +49,7 @@ const generateTalkingHeadVideoFlow = ai.defineFlow(
     outputSchema: GenerateTalkingHeadVideoOutputSchema,
   },
   async input => {
-    // Placeholder implementation using Veo (since Runway Gen-3 and Pika Labs APIs are not directly available).
-    // This demonstrates how to integrate image and text for video generation with available Genkit plugins.
+    await deductCredits(input.userId, VIDEO_GENERATION_COST);
 
     let {operation} = await ai.generate({
       model: 'googleai/veo-2.0-generate-001',

@@ -31,8 +31,9 @@ import {
   ChevronDown,
   Sparkles,
   Wand2,
+  Zap,
 } from 'lucide-react';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -40,16 +41,26 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collap
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
+import { doc } from 'firebase/firestore';
+import { useDoc } from '@/firebase/firestore/use-doc';
 
 const MainSidebar = () => {
   const pathname = usePathname();
   const auth = useAuth();
-  const user = useUser();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   
   const [creationOpen, setCreationOpen] = useState(true);
   const [contentOpen, setContentOpen] = useState(true);
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user?.uid]);
+
+  const { data: userProfile } = useDoc(userProfileRef);
 
   const handleLogout = async () => {
     if (auth) {
@@ -162,19 +173,16 @@ const MainSidebar = () => {
       </SidebarContent>
       <SidebarFooter className="p-2">
         <SidebarSeparator />
+         <div className="p-2">
+          <Button variant="outline" className="w-full" asChild>
+            <Link href="/dashboard/credits">
+              <Zap className="mr-2 h-4 w-4" />
+              Credits: {userProfile?.credits ?? 0}
+            </Link>
+          </Button>
+        </div>
+        <SidebarSeparator />
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === '/dashboard/credits'}
-              tooltip={{ children: 'Credits' }}
-            >
-              <Link href="/dashboard/credits">
-                <CreditCard />
-                <span>Credits</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
@@ -199,9 +207,9 @@ const MainSidebar = () => {
             <AvatarImage src={user?.photoURL || 'https://picsum.photos/seed/user/100/100'} alt={user?.displayName || 'user'} />
             <AvatarFallback>{user?.email?.[0].toUpperCase() || 'U'}</AvatarFallback>
           </Avatar>
-          <div className="flex flex-col">
-            <span className="font-medium">{user?.displayName || 'User'}</span>
-            <span className="text-sm text-muted-foreground">{user?.email}</span>
+          <div className="flex flex-col truncate">
+            <span className="font-medium truncate">{user?.displayName || 'User'}</span>
+            <span className="text-sm text-muted-foreground truncate">{user?.email}</span>
           </div>
         </div>
       </SidebarFooter>

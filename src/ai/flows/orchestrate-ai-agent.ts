@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { deductCredits } from '@/firebase/credits';
 
 const OrchestrateAIAgentInputSchema = z.object({
   command: z
@@ -17,6 +18,7 @@ const OrchestrateAIAgentInputSchema = z.object({
     .describe(
       'A high-level command describing the desired content strategy or action, such as \'Plan a 7-day content calendar for a tech AI influencer\' or \'Generate 3 images, 1 video, 5 tweets - post to Telegram.\''
     ),
+  userId: z.string().describe('The ID of the user requesting the generation.'),
 });
 
 export type OrchestrateAIAgentInput = z.infer<typeof OrchestrateAIAgentInputSchema>;
@@ -30,6 +32,8 @@ export type OrchestrateAIAgentOutput = z.infer<typeof OrchestrateAIAgentOutputSc
 export async function orchestrateAIAgent(input: OrchestrateAIAgentInput): Promise<OrchestrateAIAgentOutput> {
   return orchestrateAIAgentFlow(input);
 }
+
+const AGENT_ORCHESTRATION_COST = 20;
 
 const orchestrateAIAgentPrompt = ai.definePrompt({
   name: 'orchestrateAIAgentPrompt',
@@ -52,6 +56,8 @@ const orchestrateAIAgentFlow = ai.defineFlow(
     outputSchema: OrchestrateAIAgentOutputSchema,
   },
   async input => {
+    await deductCredits(input.userId, AGENT_ORCHESTRATION_COST);
+
     const {output} = await orchestrateAIAgentPrompt(input);
     return output!;
   }

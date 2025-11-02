@@ -9,11 +9,13 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { deductCredits } from '@/firebase/credits';
 
 const GenerateTravelItineraryInputSchema = z.object({
   destination: z.string().describe('The city and country of the travel destination.'),
   duration: z.number().min(1).describe('The duration of the trip in days.'),
   interests: z.string().describe('A comma-separated list of interests (e.g., history, food, hiking).'),
+  userId: z.string().describe('The ID of the user requesting the generation.'),
 });
 export type GenerateTravelItineraryInput = z.infer<typeof GenerateTravelItineraryInputSchema>;
 
@@ -39,6 +41,8 @@ export async function generateTravelItinerary(input: GenerateTravelItineraryInpu
   return generateTravelItineraryFlow(input);
 }
 
+const ITINERARY_GENERATION_COST = 5;
+
 const prompt = ai.definePrompt({
   name: 'generateTravelItineraryPrompt',
   input: {schema: GenerateTravelItineraryInputSchema},
@@ -60,6 +64,8 @@ const generateTravelItineraryFlow = ai.defineFlow(
     outputSchema: GenerateTravelItineraryOutputSchema,
   },
   async input => {
+    await deductCredits(input.userId, ITINERARY_GENERATION_COST);
+
     const {output} = await prompt(input);
     return output!;
   }

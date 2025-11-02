@@ -4,12 +4,13 @@
  * @fileOverview A flow for generating multiple image variants based on a text prompt.
  *
  * - generateImageVariants - A function that handles the image variant generation process.
- * - GenerateImageVariantsInput - The input type for the generateImageVariants function.
+ * - GenerateImageVariantsInput - The input type for the generateImageVariants function yolks.
  * - GenerateImageVariantsOutput - The return type for the generateImageVariants function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z}from 'genkit';
+import { deductCredits } from '@/firebase/credits';
 
 const GenerateImageVariantsInputSchema = z.object({
   prompt: z.string().describe('The text prompt to use for generating the image variants.'),
@@ -19,6 +20,7 @@ const GenerateImageVariantsInputSchema = z.object({
     .max(10)
     .default(5)
     .describe('The number of image variants to generate.'),
+  userId: z.string().describe('The ID of the user requesting the generation.'),
 });
 export type GenerateImageVariantsInput = z.infer<typeof GenerateImageVariantsInputSchema>;
 
@@ -31,12 +33,7 @@ export async function generateImageVariants(input: GenerateImageVariantsInput): 
   return generateImageVariantsFlow(input);
 }
 
-const generateImageVariantsPrompt = ai.definePrompt({
-  name: 'generateImageVariantsPrompt',
-  input: {schema: GenerateImageVariantsInputSchema},
-  output: {schema: z.string()},
-  prompt: `Generate an image based on the following prompt: {{{prompt}}}.`,
-});
+const IMAGE_VARIANT_COST = 5;
 
 const generateImageVariantsFlow = ai.defineFlow(
   {
@@ -45,6 +42,9 @@ const generateImageVariantsFlow = ai.defineFlow(
     outputSchema: GenerateImageVariantsOutputSchema,
   },
   async input => {
+    const totalCost = input.numVariants * IMAGE_VARIANT_COST;
+    await deductCredits(input.userId, totalCost);
+    
     const imageUrls: string[] = [];
     for (let i = 0; i < input.numVariants; i++) {
       const {media} = await ai.generate({

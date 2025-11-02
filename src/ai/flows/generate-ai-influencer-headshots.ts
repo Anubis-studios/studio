@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { deductCredits } from '@/firebase/credits';
 
 const GenerateAIInfluencerHeadshotsInputSchema = z.object({
   baseImage: z
@@ -19,6 +20,7 @@ const GenerateAIInfluencerHeadshotsInputSchema = z.object({
   age: z.string().describe('The age of the AI influencer.'),
   style: z.string().describe('The style of the AI influencer (e.g., cartoon, photorealistic).'),
   emotion: z.string().describe('The emotion of the AI influencer (e.g., happy, sad, angry).'),
+  userId: z.string().describe('The ID of the user requesting the generation.'),
 });
 export type GenerateAIInfluencerHeadshotsInput = z.infer<typeof GenerateAIInfluencerHeadshotsInputSchema>;
 
@@ -33,6 +35,8 @@ export async function generateAIInfluencerHeadshots(input: GenerateAIInfluencerH
   return generateAIInfluencerHeadshotsFlow(input);
 }
 
+const IMAGE_GENERATION_COST = 10;
+
 const generateAIInfluencerHeadshotsFlow = ai.defineFlow(
   {
     name: 'generateAIInfluencerHeadshotsFlow',
@@ -40,6 +44,8 @@ const generateAIInfluencerHeadshotsFlow = ai.defineFlow(
     outputSchema: GenerateAIInfluencerHeadshotsOutputSchema,
   },
   async input => {
+    await deductCredits(input.userId, IMAGE_GENERATION_COST);
+
     const {media} = await ai.generate({
       model: 'googleai/gemini-2.5-flash-image-preview',
       prompt: [

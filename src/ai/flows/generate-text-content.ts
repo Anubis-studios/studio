@@ -10,11 +10,13 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { deductCredits } from '@/firebase/credits';
 
 const GenerateTextContentInputSchema = z.object({
   templateName: z.string().describe('The name of the template to use.'),
   topic: z.string().describe('The topic for the generated content.'),
   additionalInstructions: z.string().optional().describe('Any additional instructions for content generation.'),
+  userId: z.string().describe('The ID of the user requesting the generation.'),
 });
 export type GenerateTextContentInput = z.infer<typeof GenerateTextContentInputSchema>;
 
@@ -26,6 +28,8 @@ export type GenerateTextContentOutput = z.infer<typeof GenerateTextContentOutput
 export async function generateTextContent(input: GenerateTextContentInput): Promise<GenerateTextContentOutput> {
   return generateTextContentFlow(input);
 }
+
+const TEXT_GENERATION_COST = 1;
 
 const prompt = ai.definePrompt({
   name: 'generateTextContentPrompt',
@@ -48,6 +52,8 @@ const generateTextContentFlow = ai.defineFlow(
     outputSchema: GenerateTextContentOutputSchema,
   },
   async input => {
+    await deductCredits(input.userId, TEXT_GENERATION_COST);
+
     const {output} = await prompt(input);
     return output!;
   }

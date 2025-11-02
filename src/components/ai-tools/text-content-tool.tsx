@@ -9,14 +9,18 @@ import { FileText, Sparkles } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { generateTextContent } from '@/ai/flows/generate-text-content';
 import { useToast } from '@/hooks/use-toast';
+import { useUser } from '@/firebase';
 
 export default function TextContentTool() {
   const { toast } = useToast();
+  const { user } = useUser();
   const [topic, setTopic] = useState('');
   const [template, setTemplate] = useState('social-media-post');
   const [instructions, setInstructions] = useState('');
   const [generatedContent, setGeneratedContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const generationCost = 1;
 
   const handleGenerate = async () => {
     if (!topic) {
@@ -24,6 +28,15 @@ export default function TextContentTool() {
         variant: 'destructive',
         title: 'Topic is required',
         description: 'Please provide a topic for content generation.',
+      });
+      return;
+    }
+
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to generate content.',
       });
       return;
     }
@@ -36,14 +49,15 @@ export default function TextContentTool() {
         templateName: template,
         topic: topic,
         additionalInstructions: instructions,
+        userId: user.uid,
       });
       setGeneratedContent(result.content);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Content Generation Error:', error);
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
-        description: 'Could not generate text content.',
+        description: error.message || 'Could not generate text content.',
       });
     } finally {
       setIsLoading(false);
@@ -61,7 +75,7 @@ export default function TextContentTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary" />
-            Content Generator
+            Content Generator (Cost: {generationCost} Credit)
           </CardTitle>
           <CardDescription>
             Create compelling text content for your AI influencer.
@@ -70,11 +84,11 @@ export default function TextContentTool() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="topic">Topic</Label>
-            <Input id="topic" placeholder="e.g., The future of AI in content creation" value={topic} onChange={(e) => setTopic(e.target.value)} />
+            <Input id="topic" placeholder="e.g., The future of AI in content creation" value={topic} onChange={(e) => setTopic(e.target.value)} disabled={!user}/>
           </div>
           <div className="space-y-2">
             <Label htmlFor="template">Template</Label>
-            <Select value={template} onValueChange={setTemplate}>
+            <Select value={template} onValueChange={setTemplate} disabled={!user}>
               <SelectTrigger id="template">
                 <SelectValue placeholder="Select a template" />
               </SelectTrigger>
@@ -93,10 +107,11 @@ export default function TextContentTool() {
               placeholder="e.g., Make it sound enthusiastic and use emojis."
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
+              disabled={!user}
             />
           </div>
-          <Button onClick={handleGenerate} disabled={isLoading} className="w-full">
-            {isLoading ? 'Generating...' : 'Generate Content'}
+          <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
+            {isLoading ? 'Generating...' : `Generate for ${generationCost} Credit`}
           </Button>
         </CardContent>
       </Card>
