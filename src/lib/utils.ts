@@ -1,3 +1,4 @@
+
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -39,6 +40,7 @@ export function unslugify(slug: string) {
       'Vue.ai': 'Vue.ai',
       'Ai2sql': 'AI2sql',
       'Text2sql.ai': 'Text2SQL.AI',
+      'Ai Website Architect': 'AI Website Architect',
     };
 
     const titleCased = words.join(' ');
