@@ -60,6 +60,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useRouter } from 'next/navigation';
 
 const botSchema = z.object({
   name: z.string().min(1, 'Bot name is required.'),
@@ -81,6 +82,7 @@ export default function BotsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedBot, setSelectedBot] = useState<Project | null>(null);
   const [isConfigDialogOpen, setIsConfigDialogOpen] = useState(false);
@@ -172,11 +174,15 @@ export default function BotsPage() {
     setSelectedBot(null);
   };
   
-  const handleLaunchBot = () => {
-    toast({
-      title: 'Coming Soon!',
-      description: 'The launch functionality is currently under development.',
-    });
+  const handleLaunchBot = (bot: Project) => {
+    if (bot.platform === 'WebApp') {
+      router.push(`/bot/${bot.id}`);
+    } else {
+      toast({
+        title: 'Coming Soon!',
+        description: `Launch functionality for ${bot.platform} bots is currently under development.`,
+      });
+    }
   };
 
   return (
@@ -231,7 +237,7 @@ export default function BotsPage() {
                             <Settings className="mr-2 h-4 w-4" />
                             Configure
                           </Button>
-                          <Button variant="default" size="sm" onClick={handleLaunchBot}>
+                          <Button variant="default" size="sm" onClick={() => handleLaunchBot(bot)}>
                             <Zap className="mr-2 h-4 w-4" />
                             Launch
                           </Button>
