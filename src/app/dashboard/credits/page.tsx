@@ -18,7 +18,7 @@ const creditBundles = [
     price: 5,
     currency: 'gbp',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || 'price_starter_pack_001',
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || '',
     features: ['Generate ~100 text posts', 'Generate ~25 images'],
   },
   {
@@ -27,7 +27,7 @@ const creditBundles = [
     price: 20,
     currency: 'gbp',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || 'price_creator_bundle_001',
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || '',
     features: ['Generate ~500 text posts', 'Generate ~125 images', 'Create 5 AI influencers'],
     popular: true,
   },
@@ -37,7 +37,7 @@ const creditBundles = [
     price: 75,
     currency: 'gbp',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || 'price_agency_power_001',
+    priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || '',
     features: ['Generate ~2500 text posts', 'Generate ~625 images', 'Unlimited AI influencers'],
   },
 ];

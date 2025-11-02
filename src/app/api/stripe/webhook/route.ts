@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
 
       } catch (error) {
         console.error(`Error updating Firestore for user ${userId}:`, error);
-        return new NextResponse('Internal Server Error', { status: 500 });
+        return new NextResponse('Internal ServerError', { status: 500 });
       }
       break;
 
