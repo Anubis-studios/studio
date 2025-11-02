@@ -8,6 +8,19 @@ import { ArrowLeft, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { slugify, unslugify } from '@/lib/utils';
 import { useMemo } from 'react';
+import ImageVariantsTool from '@/components/ai-tools/image-variants-tool';
+import TextContentTool from '@/components/ai-tools/text-content-tool';
+import AgentOrchestratorTool from '@/components/ai-tools/agent-orchestrator-tool';
+import TalkingHeadVideoTool from '@/components/ai-tools/talking-head-video-tool';
+import ImageGeneratorTool from '@/components/ai-tools/image-generator-tool';
+
+const toolComponentMap: Record<string, React.ComponentType> = {
+  'Image Generators': ImageGeneratorTool,
+  'Text to Video': TalkingHeadVideoTool,
+  'Writing Generators': TextContentTool,
+  'AI Agents': AgentOrchestratorTool,
+};
+
 
 export default function AiToolDetailsPage() {
   const params = useParams();
@@ -26,6 +39,9 @@ export default function AiToolDetailsPage() {
     }
     return null;
   }, [toolId]);
+
+  const ToolComponent = tool ? toolComponentMap[tool.name] : null;
+
 
   if (!tool) {
     return (
@@ -62,21 +78,26 @@ export default function AiToolDetailsPage() {
                     Back to Directory
                 </Link>
             </Button>
-            <Card className="bg-card/60 backdrop-blur-xl border-border/30">
-                <CardHeader>
-                    <CardTitle className="text-3xl font-headline">{tool.name}</CardTitle>
-                    <CardDescription className="text-lg">{tool.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-4">
-                        <p>Detailed information about how to use {tool.name}, its features, and examples will be available here soon.</p>
-                        <Button size="lg">
-                            <Zap className="mr-2" />
-                            Launch {tool.name}
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
+            
+            {ToolComponent ? (
+              <ToolComponent />
+            ) : (
+                <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+                    <CardHeader>
+                        <CardTitle className="text-3xl font-headline">{tool.name}</CardTitle>
+                        <CardDescription className="text-lg">{tool.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-4">
+                            <p>This tool is not yet integrated. Detailed information about how to use {tool.name}, its features, and examples will be available here soon.</p>
+                            <Button size="lg" disabled>
+                                <Zap className="mr-2" />
+                                Launch {tool.name}
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
         </div>
       </main>
     </div>

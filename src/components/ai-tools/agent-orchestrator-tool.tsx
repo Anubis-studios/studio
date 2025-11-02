@@ -1,0 +1,93 @@
+'use client';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Bot, Cpu, Send, Sparkles } from 'lucide-react';
+import { orchestrateAIAgent } from '@/ai/flows/orchestrate-ai-agent';
+import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+interface Message {
+  role: 'user' | 'agent';
+  content: string;
+}
+
+export default function AgentOrchestratorTool() {
+  const { toast } = useToast();
+  const [command, setCommand] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleCommandSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!command.trim() || isLoading) return;
+
+    const newMessages: Message[] = [...messages, { role: 'user', content: command }];
+    setMessages(newMessages);
+    setCommand('');
+    setIsLoading(true);
+
+    try {
+      const result = await orchestrateAIAgent({ command });
+      setMessages([...newMessages, { role: 'agent', content: result.executionResult }]);
+    } catch (error) {
+      console.error('Orchestration Error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'Could not orchestrate the AI agent.',
+      });
+      setMessages([...newMessages, { role: 'agent', content: 'Sorry, I encountered an error.' }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Card className="flex-1 flex flex-col bg-card/60 backdrop-blur-xl border-border/30 h-[70vh]">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <Cpu className="text-primary" />
+                AI Agent Chat
+            </CardTitle>
+            <CardDescription>
+                Give high-level commands to your AI agent to plan and generate content.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1 flex flex-col">
+            <ScrollArea className="flex-1 pr-4 -mr-4 mb-4">
+                <div className="space-y-4">
+                {messages.map((message, index) => (
+                    <div key={index} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : ''}`}>
+                    {message.role === 'agent' && <Bot className="h-6 w-6 text-primary" />}
+                    <div className={`p-3 rounded-lg max-w-[80%] ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                        <p className="text-sm">{message.content}</p>
+                    </div>
+                    </div>
+                ))}
+                {isLoading && (
+                    <div className="flex items-start gap-3">
+                        <Bot className="h-6 w-6 text-primary" />
+                        <div className="p-3 rounded-lg bg-muted">
+                            <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+                        </div>
+                    </div>
+                )}
+                </div>
+            </ScrollArea>
+            <form onSubmit={handleCommandSubmit} className="flex gap-2">
+                <Textarea
+                value={command}
+                onChange={(e) => setCommand(e.target.value)}
+                placeholder="e.g., 'Plan a 7-day content calendar for a fitness influencer...'"
+                className="flex-1"
+                />
+                <Button type="submit" disabled={isLoading || !command.trim()} size="icon">
+                    <Send className="h-4 w-4" />
+                </Button>
+            </form>
+        </CardContent>
+    </Card>
+  );
+}

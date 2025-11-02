@@ -87,6 +87,7 @@ export const aiToolsCategories = [
       {
         title: 'Text to Video',
         tools: [
+          { name: 'Text to Video', description: 'Create a talking head video from an image and a script.', isInternal: true },
           { name: 'Fliki', description: 'Blog-to-video with narration.' },
           { name: 'Steve.AI', description: 'Text to animated/live-action video.' },
           { name: 'Animoto', description: 'Drag-and-drop video builder.' },
@@ -110,6 +111,7 @@ export const aiToolsCategories = [
       {
         title: 'Writing Generators',
         tools: [
+          { name: 'Writing Generators', description: 'Generate text content for social media, blogs, and more.', isInternal: true },
           { name: 'ChatGPT', description: 'Research, writing, automation.' },
           { name: 'Jasper', description: 'Marketing copy and content.' },
           { name: 'Writesonic', description: 'Real-time content generation.' },
@@ -188,6 +190,7 @@ export const aiToolsCategories = [
             { name: 'Simplified', description: 'Design + marketing suite.' },
         ]},
         { title: 'Image Generators', tools: [
+            { name: 'Image Generators', description: 'Generate multiple image variants from a text prompt.', isInternal: true },
             { name: 'Midjourney', description: 'Artistic image generation.' },
             { name: 'DALL·E', description: 'Realistic and imaginative visuals.' },
             { name: 'Artbreeder', description: 'Image blending and evolution.' },
@@ -284,6 +287,7 @@ export const aiToolsCategories = [
             { name: 'Parabola', description: 'Data-heavy workflow automation.' },
         ]},
         { title: 'AI Agents', tools: [
+            { name: 'AI Agents', description: 'Orchestrate an AI agent to perform tasks.', isInternal: true },
             { name: 'AutoGPT', description: 'Autonomous GPT agent.' },
             { name: 'AgentGPT', description: 'Custom deployable agents.' },
             { name: 'Taskade AI', description: 'Task manager with agents.' },
