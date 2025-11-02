@@ -123,7 +123,15 @@ function CreditsPageContent() {
   };
 
   const handleApprove = async (data: { orderID: string }) => {
-    await capturePayPalOrder({ orderId: data.orderID, userId: user!.uid });
+    if (!user) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'You must be logged in to complete a purchase.',
+        });
+        return;
+    }
+    await capturePayPalOrder({ orderId: data.orderID, userId: user.uid });
     toast({
       title: 'Purchase Successful!',
       description: 'Your credits have been added to your account.',
@@ -179,6 +187,7 @@ function CreditsPageContent() {
                       style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' }}
                       createOrder={() => handleCreateOrder(bundle.price, bundle.currency)}
                       onApprove={handleApprove}
+                      disabled={!user}
                     />
                   </CardContent>
                 </Card>
@@ -195,7 +204,7 @@ function CreditsPageContent() {
                <div className="space-y-2">
                 <Label htmlFor="custom-credits">Number of Credits</Label>
                 <Select onValueChange={handleCustomCreditSelect} defaultValue="500">
-                  <SelectTrigger id="custom-credits">
+                  <SelectTrigger id="custom-credits" disabled={!user}>
                     <SelectValue placeholder="Select amount" />
                   </SelectTrigger>
                   <SelectContent>
@@ -217,13 +226,14 @@ function CreditsPageContent() {
                     onChange={(e) => setCustomCreditAmount(e.target.value)}
                     placeholder={`e.g., 1250 (min ${MIN_CREDIT_PURCHASE})`}
                     min={MIN_CREDIT_PURCHASE}
+                    disabled={!user}
                   />
                 </div>
               )}
               {creditError && (
                 <p className="text-sm text-destructive">{creditError}</p>
               )}
-               {customPrice && !creditError ? (
+               {customPrice && !creditError && user ? (
                 <PayPalButtons
                   style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'buynow' }}
                   createOrder={() => handleCreateOrder(customPrice, 'GBP')}
@@ -243,10 +253,29 @@ function CreditsPageContent() {
 }
 
 export default function CreditsPage() {
-  const PAYPAL_CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || 'sb';
+  const PAYPAL_CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
   
-  if (!process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID) {
-    console.warn("PayPal Client ID is not configured. Using sandbox (sb) as a fallback.");
+  if (!PAYPAL_CLIENT_ID) {
+    return (
+        <div className="flex flex-col h-full">
+            <DashboardHeader title="Credits" />
+            <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
+                <Card className="bg-card/60 backdrop-blur-xl border-border/30">
+                <CardHeader>
+                    <CardTitle className="text-destructive">Configuration Error</CardTitle>
+                    <CardDescription>
+                    The PayPal payment gateway is not configured correctly.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                        Please ensure the <code className="bg-muted px-1 py-0.5 rounded-sm">NEXT_PUBLIC_PAYPAL_CLIENT_ID</code> environment variable is set.
+                    </p>
+                </CardContent>
+                </Card>
+            </main>
+        </div>
+    );
   }
   
   return (
