@@ -30,13 +30,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  env: {
-    NEXT_PUBLIC_PRICE_ID_STARTER_PACK: process.env.PRICE_ID_STARTER_PACK,
-    NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE: process.env.PRICE_ID_CREATOR_BUNDLE,
-    NEXT_PUBLIC_PRICE_ID_AGENCY_POWER: process.env.PRICE_ID_AGENCY_POWER,
-    NEXT_PUBLIC_PRICE_ID_PRO_PACK: process.env.PRICE_ID_PRO_PACK,
-    NEXT_PUBLIC_PRICE_ID_STUDIO_PLAN: process.env.PRICE_ID_STUDIO_PLAN,
-  }
+  env: {}
 };
 
 export default nextConfig;
