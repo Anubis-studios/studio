@@ -18,7 +18,7 @@ const creditBundles = [
   {
     name: 'Starter Pack',
     credits: 100,
-    price: 2.50,
+    price: 3.00,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || '',
