@@ -17,12 +17,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const creditBundles = [
   {
     name: 'Starter Pack',
-    credits: 75,
-    price: 5,
+    credits: 50,
+    price: 2.5,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || '',
-    features: ['Generate ~75 text posts', 'Generate ~18 images'],
+    features: ['Generate ~10 text posts', 'Generate ~10 images'],
   },
   {
     name: 'Creator Bundle',
@@ -63,7 +63,7 @@ const creditBundles = [
   },
 ];
 
-const PRICE_PER_CREDIT = 0.15; // £0.15 per credit
+const PRICE_PER_CREDIT = 0.15;
 
 export default function CreditsPage() {
   const { user } = useUser();
