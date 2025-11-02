@@ -8,17 +8,18 @@ import { ArrowLeft, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { slugify, unslugify } from '@/lib/utils';
 import { useMemo } from 'react';
-import ImageVariantsTool from '@/components/ai-tools/image-variants-tool';
+import ImageGeneratorTool from '@/components/ai-tools/image-generator-tool';
 import TextContentTool from '@/components/ai-tools/text-content-tool';
 import AgentOrchestratorTool from '@/components/ai-tools/agent-orchestrator-tool';
 import TalkingHeadVideoTool from '@/components/ai-tools/talking-head-video-tool';
-import ImageGeneratorTool from '@/components/ai-tools/image-generator-tool';
+import TravelItineraryTool from '@/components/ai-tools/travel-itinerary-tool';
 
 const toolComponentMap: Record<string, React.ComponentType> = {
   'Image Generators': ImageGeneratorTool,
   'Text to Video': TalkingHeadVideoTool,
   'Writing Generators': TextContentTool,
   'AI Agents': AgentOrchestratorTool,
+  'MagicTrips': TravelItineraryTool,
 };
 
 

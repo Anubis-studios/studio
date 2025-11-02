@@ -9,7 +9,7 @@ export const aiToolsCategories = [
       {
         title: 'Personal Assistant',
         tools: [
-          { name: 'MagicTrips', description: 'Builds personalized travel itineraries.' },
+          { name: 'MagicTrips', description: 'Builds personalized travel itineraries.', isInternal: true },
           { name: 'Monica', description: 'Multifunctional AI assistant for chat, writing, coding.' },
           { name: 'You', description: 'AI-powered private search engine.' },
           { name: 'Jigso', description: 'Automates alerts and data retrieval for teams.' },
