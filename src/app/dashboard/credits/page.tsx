@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, CreditCard, Zap } from 'lucide-react';
@@ -63,6 +63,8 @@ const creditBundles = [
   },
 ];
 
+const PRICE_PER_CREDIT = 0.05; // £0.05 per credit
+
 export default function CreditsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -70,6 +72,8 @@ export default function CreditsPage() {
   const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
   const [customCreditAmount, setCustomCreditAmount] = useState('500');
   const [showCustomInput, setShowCustomInput] = useState(false);
+  const [customPrice, setCustomPrice] = useState<number | null>(null);
+
 
   const userProfileRef = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
@@ -77,6 +81,16 @@ export default function CreditsPage() {
   }, [firestore, user?.uid]);
 
   const { data: userProfile } = useDoc(userProfileRef);
+
+  useEffect(() => {
+    const amount = parseInt(customCreditAmount);
+    if (!isNaN(amount) && amount > 0) {
+      const calculatedPrice = amount * PRICE_PER_CREDIT;
+      setCustomPrice(calculatedPrice);
+    } else {
+      setCustomPrice(null);
+    }
+  }, [customCreditAmount]);
 
   const handlePurchase = async (priceId: string, currency: string) => {
     if (!user) {
@@ -124,6 +138,11 @@ export default function CreditsPage() {
       setCustomCreditAmount(value);
     }
   };
+
+  const formattedCustomPrice = useMemo(() => {
+    if (customPrice === null) return '';
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(customPrice);
+  }, [customPrice]);
 
   return (
     <div className="flex flex-col h-full">
@@ -219,6 +238,7 @@ export default function CreditsPage() {
               )}
                <Button className="w-full" disabled={!customCreditAmount || parseInt(customCreditAmount) <= 0}>
                 Buy {customCreditAmount ? `${parseInt(customCreditAmount).toLocaleString()} Credits` : ''}
+                {formattedCustomPrice && ` for ${formattedCustomPrice}`}
               </Button>
             </CardContent>
           </Card>
