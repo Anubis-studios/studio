@@ -148,6 +148,7 @@ export const aiToolsCategories = [
     icon: Briefcase,
     subCategories: [
         { title: 'Website Builders', tools: [
+            { name: 'AI Website Architect', description: 'Build with AI in seconds. Free domain, email, and SSL.' },
             { name: 'Durable', description: 'Instant websites with branding.' },
             { name: 'Bookmark', description: 'Smart design suggestions.' },
             { name: 'Webflow', description: 'Design + CMS + hosting.' },
