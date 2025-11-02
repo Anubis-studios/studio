@@ -176,7 +176,7 @@ export default function CreditsPage() {
                   <CardHeader>
                     <CardTitle>{bundle.name}</CardTitle>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-bold">{bundle.currencySymbol}{bundle.price}</span>
+                      <span className="text-4xl font-bold">{bundle.currencySymbol}{bundle.price.toFixed(2)}</span>
                       <span className="text-muted-foreground">/ {bundle.credits} credits</span>
                     </div>
                   </CardHeader>
