@@ -12,6 +12,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
+import { createPayPalOrder, capturePayPalOrder } from '@/app/actions/paypal';
 
 const creditBundles = [
   {
@@ -20,7 +22,6 @@ const creditBundles = [
     price: 3.00,
     currency: 'GBP',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || '',
     features: ['Generate ~20 text posts', 'Generate ~20 images'],
   },
   {
@@ -29,7 +30,6 @@ const creditBundles = [
     price: 50,
     currency: 'GBP',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_CREATOR_BUNDLE || '',
     features: ['Generate ~500 text posts', 'Generate ~125 images', 'Create 2 AI influencers'],
     popular: true,
   },
@@ -39,7 +39,6 @@ const creditBundles = [
     price: 75,
     currency: 'GBP',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_PRO_PACK || '',
     features: ['Generate ~750 text posts', 'Generate ~200 images', 'Create 5 AI influencers'],
   },
   {
@@ -48,7 +47,6 @@ const creditBundles = [
     price: 200,
     currency: 'GBP',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || '',
     features: ['Generate ~4000 text posts', 'Generate ~1000 images', 'Create 10 AI influencers'],
   },
     {
@@ -57,7 +55,6 @@ const creditBundles = [
     price: 400,
     currency: 'GBP',
     currencySymbol: '£',
-    priceId: process.env.NEXT_PUBLIC_PRICE_ID_STUDIO_PLAN || '',
     features: ['Generate ~9500 text posts', 'Generate ~2375 images', 'Unlimited AI influencers', 'API Access'],
   },
 ];
@@ -66,11 +63,10 @@ const PRICE_PER_CREDIT = 0.15;
 const MIN_CREDIT_PURCHASE = 50;
 
 
-export default function CreditsPage() {
+function CreditsPageContent() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
   const [customCreditAmount, setCustomCreditAmount] = useState('500');
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customPrice, setCustomPrice] = useState<number | null>(null);
@@ -121,6 +117,19 @@ export default function CreditsPage() {
     return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(customPrice);
   }, [customPrice, creditError]);
 
+  const handleCreateOrder = async (amount: number, currency: string) => {
+    const { orderId } = await createPayPalOrder({ amount, currency });
+    return orderId;
+  };
+
+  const handleApprove = async (data: { orderID: string }) => {
+    await capturePayPalOrder({ orderId: data.orderID, userId: user!.uid });
+    toast({
+      title: 'Purchase Successful!',
+      description: 'Your credits have been added to your account.',
+    });
+  };
+
   return (
     <div className="flex flex-col h-full">
       <DashboardHeader title="Credits" />
@@ -166,11 +175,11 @@ export default function CreditsPage() {
                         </li>
                       ))}
                     </ul>
-                    <Button
-                      className="w-full"
-                    >
-                      Purchase with PayPal
-                    </Button>
+                     <PayPalButtons
+                      style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' }}
+                      createOrder={() => handleCreateOrder(bundle.price, bundle.currency)}
+                      onApprove={handleApprove}
+                    />
                   </CardContent>
                 </Card>
               ))}
@@ -214,14 +223,35 @@ export default function CreditsPage() {
               {creditError && (
                 <p className="text-sm text-destructive">{creditError}</p>
               )}
-               <Button className="w-full" disabled={!customCreditAmount || !!creditError}>
-                Buy {customCreditAmount && !creditError ? `${parseInt(customCreditAmount).toLocaleString()} Credits` : 'Credits'}
-                {formattedCustomPrice && ` for ${formattedCustomPrice}`} with PayPal
-              </Button>
+               {customPrice && !creditError ? (
+                <PayPalButtons
+                  style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'buynow' }}
+                  createOrder={() => handleCreateOrder(customPrice, 'GBP')}
+                  onApprove={handleApprove}
+                />
+              ) : (
+                <Button className="w-full" disabled>
+                  Buy Credits with PayPal
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>
       </main>
     </div>
+  );
+}
+
+export default function CreditsPage() {
+  const PAYPAL_CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || 'sb';
+  
+  if (!process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID) {
+    console.warn("PayPal Client ID is not configured. Using sandbox (sb) as a fallback.");
+  }
+  
+  return (
+    <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'GBP' }}>
+      <CreditsPageContent />
+    </PayPalScriptProvider>
   );
 }
