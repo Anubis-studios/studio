@@ -18,7 +18,7 @@ const creditBundles = [
   {
     name: 'Starter Pack',
     credits: 50,
-    price: 2.5,
+    price: 2.50,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || '',
@@ -64,6 +64,8 @@ const creditBundles = [
 ];
 
 const PRICE_PER_CREDIT = 0.15;
+const MIN_CREDIT_PURCHASE = 50;
+
 
 export default function CreditsPage() {
   const { user } = useUser();
@@ -73,6 +75,7 @@ export default function CreditsPage() {
   const [customCreditAmount, setCustomCreditAmount] = useState('500');
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customPrice, setCustomPrice] = useState<number | null>(null);
+  const [creditError, setCreditError] = useState<string | null>(null);
 
 
   const userProfileRef = useMemoFirebase(() => {
@@ -84,11 +87,22 @@ export default function CreditsPage() {
 
   useEffect(() => {
     const amount = parseInt(customCreditAmount);
-    if (!isNaN(amount) && amount > 0) {
-      const calculatedPrice = amount * PRICE_PER_CREDIT;
-      setCustomPrice(calculatedPrice);
+    if (!isNaN(amount)) {
+      if (amount < MIN_CREDIT_PURCHASE) {
+        setCustomPrice(null);
+        setCreditError(`Credit amount must be ${MIN_CREDIT_PURCHASE} or higher.`);
+      } else {
+        const calculatedPrice = amount * PRICE_PER_CREDIT;
+        setCustomPrice(calculatedPrice);
+        setCreditError(null);
+      }
     } else {
       setCustomPrice(null);
+      if (customCreditAmount.trim() !== '') {
+        setCreditError('Please enter a valid number.');
+      } else {
+        setCreditError(null);
+      }
     }
   }, [customCreditAmount]);
 
@@ -140,9 +154,9 @@ export default function CreditsPage() {
   };
 
   const formattedCustomPrice = useMemo(() => {
-    if (customPrice === null) return '';
+    if (customPrice === null || creditError) return '';
     return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(customPrice);
-  }, [customPrice]);
+  }, [customPrice, creditError]);
 
   return (
     <div className="flex flex-col h-full">
@@ -231,13 +245,16 @@ export default function CreditsPage() {
                     type="number"
                     value={customCreditAmount}
                     onChange={(e) => setCustomCreditAmount(e.target.value)}
-                    placeholder="e.g., 1250"
-                    min="1"
+                    placeholder={`e.g., 1250 (min ${MIN_CREDIT_PURCHASE})`}
+                    min={MIN_CREDIT_PURCHASE}
                   />
                 </div>
               )}
-               <Button className="w-full" disabled={!customCreditAmount || parseInt(customCreditAmount) <= 0}>
-                Buy {customCreditAmount ? `${parseInt(customCreditAmount).toLocaleString()} Credits` : ''}
+              {creditError && (
+                <p className="text-sm text-destructive">{creditError}</p>
+              )}
+               <Button className="w-full" disabled={!customCreditAmount || !!creditError}>
+                Buy {customCreditAmount && !creditError ? `${parseInt(customCreditAmount).toLocaleString()} Credits` : 'Credits'}
                 {formattedCustomPrice && ` for ${formattedCustomPrice}`}
               </Button>
             </CardContent>
