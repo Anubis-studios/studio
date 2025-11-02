@@ -7,8 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Zap } from 'lucide-react';
 import Link from 'next/link';
-import { slugify, unslugify } from '@/lib/utils';
-import { useMemo } from 'react';
+import { unslugify } from '@/lib/utils';
 import ImageGeneratorTool from '@/components/ai-tools/image-generator-tool';
 import TextContentTool from '@/components/ai-tools/text-content-tool';
 import AgentOrchestratorTool from '@/components/ai-tools/agent-orchestrator-tool';
@@ -23,12 +22,7 @@ const toolComponentMap: Record<string, React.ComponentType> = {
   'MagicTrips': TravelItineraryTool,
 };
 
-
-export default function AiToolDetailsPage() {
-  const params = useParams();
-  const toolId = params.toolId as string;
-
-  const tool = useMemo(() => {
+const findTool = (toolId: string) => {
     if (!toolId) return null;
     const toolName = unslugify(toolId);
     for (const category of aiToolsCategories) {
@@ -40,7 +34,13 @@ export default function AiToolDetailsPage() {
       }
     }
     return null;
-  }, [toolId]);
+}
+
+export default function AiToolDetailsPage() {
+  const params = useParams();
+  const toolId = params.toolId as string;
+
+  const tool = findTool(toolId);
 
   const ToolComponent = tool ? toolComponentMap[tool.name] : null;
 
