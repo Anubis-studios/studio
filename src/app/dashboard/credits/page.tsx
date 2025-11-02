@@ -17,12 +17,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const creditBundles = [
   {
     name: 'Starter Pack',
-    credits: 100,
+    credits: 75,
     price: 5,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_STARTER_PACK || '',
-    features: ['Generate ~100 text posts', 'Generate ~25 images'],
+    features: ['Generate ~75 text posts', 'Generate ~18 images'],
   },
   {
     name: 'Creator Bundle',
