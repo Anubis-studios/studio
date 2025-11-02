@@ -45,21 +45,21 @@ const creditBundles = [
   },
   {
     name: 'Agency Power',
-    credits: 2500,
-    price: 150,
+    credits: 4000,
+    price: 200,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || '',
-    features: ['Generate ~2500 text posts', 'Generate ~625 images', 'Unlimited AI influencers'],
+    features: ['Generate ~4000 text posts', 'Generate ~1000 images', '10 AI influencers'],
   },
     {
     name: 'Studio Plan',
-    credits: 5000,
-    price: 250,
+    credits: 9500,
+    price: 400,
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_STUDIO_PLAN || '',
-    features: ['Generate ~5000 text posts', 'Generate ~1250 images', 'Unlimited AI influencers', 'API Access'],
+    features: ['Generate ~9500 text posts', 'Generate ~2375 images', 'Unlimited AI influencers', 'API Access'],
   },
 ];
 
