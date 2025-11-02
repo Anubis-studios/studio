@@ -118,23 +118,56 @@ function CreditsPageContent() {
   }, [customPrice, creditError]);
 
   const handleCreateOrder = async (amount: number, currency: string) => {
-    const { orderId } = await createPayPalOrder({ amount, currency });
-    return orderId;
+    try {
+      const { orderId } = await createPayPalOrder({ amount, currency });
+      return orderId;
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Order Creation Failed',
+        description: error.message || 'Could not create PayPal order.',
+      });
+      throw error; // Propagate error to PayPal SDK
+    }
   };
 
   const handleApprove = async (data: { orderID: string }) => {
     if (!user) {
-        toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: 'You must be logged in to complete a purchase.',
-        });
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to complete a purchase.',
+      });
+      return;
     }
-    await capturePayPalOrder({ orderId: data.orderID, userId: user.uid });
+    try {
+      await capturePayPalOrder({ orderId: data.orderID, userId: user.uid });
+      toast({
+        title: 'Purchase Successful!',
+        description: 'Your credits have been added to your account.',
+      });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Payment Capture Failed',
+        description: error.message || 'There was an issue processing your payment.',
+      });
+    }
+  };
+
+  const handleError = (err: any) => {
+    console.error("PayPal button error:", err);
     toast({
-      title: 'Purchase Successful!',
-      description: 'Your credits have been added to your account.',
+        variant: 'destructive',
+        title: 'PayPal Error',
+        description: 'An unexpected error occurred with PayPal. Please try again.',
+    });
+  };
+
+  const handleCancel = () => {
+    toast({
+        title: 'Payment Cancelled',
+        description: 'You have cancelled the payment process.',
     });
   };
 
@@ -187,6 +220,8 @@ function CreditsPageContent() {
                       style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' }}
                       createOrder={() => handleCreateOrder(bundle.price, bundle.currency)}
                       onApprove={handleApprove}
+                      onError={handleError}
+                      onCancel={handleCancel}
                       disabled={!user}
                     />
                   </CardContent>
@@ -238,6 +273,8 @@ function CreditsPageContent() {
                   style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'buynow' }}
                   createOrder={() => handleCreateOrder(customPrice, 'GBP')}
                   onApprove={handleApprove}
+                  onError={handleError}
+                  onCancel={handleCancel}
                 />
               ) : (
                 <Button className="w-full" disabled>

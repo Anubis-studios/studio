@@ -23,6 +23,10 @@ async function getPayPalAccessToken() {
   });
 
   const data = await response.json();
+  if (!response.ok) {
+    console.error('PayPal getAccessToken error:', data);
+    throw new Error(data.error_description || 'Failed to get PayPal access token.');
+  }
   return data.access_token;
 }
 
@@ -38,62 +42,81 @@ const PRICE_PER_CREDIT = 0.15;
 
 
 export async function createPayPalOrder(data: { amount: number, currency: string }) {
-  const accessToken = await getPayPalAccessToken();
-  const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({
-      intent: 'CAPTURE',
-      purchase_units: [
-        {
-          amount: {
-            currency_code: data.currency,
-            value: data.amount.toFixed(2),
+  try {
+    const accessToken = await getPayPalAccessToken();
+    const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        intent: 'CAPTURE',
+        purchase_units: [
+          {
+            amount: {
+              currency_code: data.currency,
+              value: data.amount.toFixed(2),
+            },
           },
-        },
-      ],
-    }),
-  });
+        ],
+      }),
+    });
 
-  const order = await response.json();
-  return { orderId: order.id };
+    const order = await response.json();
+    if (!response.ok) {
+      console.error('PayPal createOrder error:', order);
+      throw new Error(order.message || 'Failed to create PayPal order.');
+    }
+    return { orderId: order.id };
+  } catch (error: any) {
+    console.error('Error in createPayPalOrder:', error);
+    throw new Error(error.message || 'Server error creating PayPal order.');
+  }
 }
 
 export async function capturePayPalOrder(data: { orderId: string; userId: string }) {
-  const accessToken = await getPayPalAccessToken();
-  const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${data.orderId}/capture`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+ try {
+    const accessToken = await getPayPalAccessToken();
+    const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${data.orderId}/capture`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
 
-  const capturedData = await response.json();
-  
-  if (capturedData.status === 'COMPLETED') {
-    const { firestore } = initializeFirebase();
-    const purchaseUnit = capturedData.purchase_units[0];
-    const amount = purchaseUnit.payments.captures[0].amount.value;
+    const capturedData = await response.json();
 
-    let creditsToAdd = priceToCreditsMap[amount];
-    
-    if (!creditsToAdd) {
-        creditsToAdd = Math.floor(parseFloat(amount) / PRICE_PER_CREDIT);
+    if (!response.ok) {
+      console.error('PayPal captureOrder error:', capturedData);
+      throw new Error(capturedData.message || 'Failed to capture PayPal order.');
     }
     
-    if (creditsToAdd > 0) {
-        const userRef = firestore.collection('users').doc(data.userId);
-        await userRef.update({
-            credits: FieldValue.increment(creditsToAdd),
-        });
+    if (capturedData.status === 'COMPLETED') {
+      const { firestore } = initializeFirebase();
+      const purchaseUnit = capturedData.purchase_units[0];
+      const amount = purchaseUnit.payments.captures[0].amount.value;
+
+      let creditsToAdd = priceToCreditsMap[amount];
+      
+      if (!creditsToAdd) {
+          creditsToAdd = Math.floor(parseFloat(amount) / PRICE_PER_CREDIT);
+      }
+      
+      if (creditsToAdd > 0) {
+          const userRef = firestore.collection('users').doc(data.userId);
+          await userRef.update({
+              credits: FieldValue.increment(creditsToAdd),
+          });
+      }
+
+      return { success: true };
     }
 
-    return { success: true };
+    return { success: false, error: 'Payment not completed' };
+  } catch (error: any) {
+    console.error('Error in capturePayPalOrder:', error);
+    throw new Error(error.message || 'Server error capturing PayPal order.');
   }
-
-  return { success: false, error: 'Payment not completed' };
 }
