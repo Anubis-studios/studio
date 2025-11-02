@@ -151,6 +151,10 @@
           "type": "string",
           "format": "date-time",
           "description": "Timestamp when the project was created."
+        },
+        "telegramBotToken": {
+          "type": "string",
+          "description": "The secret token for the Telegram bot, if applicable."
         }
       },
       "required": [

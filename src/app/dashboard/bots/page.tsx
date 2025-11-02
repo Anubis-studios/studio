@@ -19,6 +19,7 @@ import {
   Settings,
   Loader2,
   Trash2,
+  Key,
 } from 'lucide-react';
 import {
   Select,
@@ -38,7 +39,7 @@ import {
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import {
@@ -66,6 +67,7 @@ const botSchema = z.object({
   name: z.string().min(1, 'Bot name is required.'),
   platform: z.enum(['Telegram', 'WebApp', 'Discord']),
   description: z.string().optional(),
+  telegramBotToken: z.string().optional(),
 });
 
 type BotFormData = z.infer<typeof botSchema>;
@@ -76,6 +78,7 @@ interface Project {
   platform: 'Telegram' | 'WebApp' | 'Discord';
   status: 'Active' | 'Inactive';
   description?: string;
+  telegramBotToken?: string;
 }
 
 export default function BotsPage() {
@@ -94,11 +97,17 @@ export default function BotsPage() {
       name: '',
       platform: 'WebApp',
       description: '',
+      telegramBotToken: '',
     },
   });
 
   const editForm = useForm<BotFormData>({
     resolver: zodResolver(botSchema),
+  });
+
+  const editFormPlatform = useWatch({
+    control: editForm.control,
+    name: 'platform',
   });
 
   const projectsCollectionRef = useMemoFirebase(() => {
@@ -147,6 +156,7 @@ export default function BotsPage() {
         name: bot.name,
         platform: bot.platform,
         description: bot.description || '',
+        telegramBotToken: bot.telegramBotToken || '',
     });
     setIsConfigDialogOpen(true);
   };
@@ -180,7 +190,7 @@ export default function BotsPage() {
     } else {
       toast({
         title: 'Coming Soon!',
-        description: `Launch functionality for ${bot.platform} bots is currently under development.`,
+        description: `Full launch functionality for ${bot.platform} bots is currently under development. Please configure your bot first.`,
       });
     }
   };
@@ -396,6 +406,22 @@ export default function BotsPage() {
                         </div>
                     )}
                 />
+                {editFormPlatform === 'Telegram' && (
+                    <Controller
+                        name="telegramBotToken"
+                        control={editForm.control}
+                        render={({ field }) => (
+                            <div className="space-y-2">
+                                <Label>Telegram Bot Token</Label>
+                                <div className="relative">
+                                    <Key className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input {...field} type="password" placeholder="Enter your secret token" className="pl-10"/>
+                                </div>
+                                <p className="text-xs text-muted-foreground">Get this from the BotFather on Telegram.</p>
+                            </div>
+                        )}
+                    />
+                )}
                  <DialogFooter className="!mt-8 flex-col-reverse sm:flex-row gap-2 sm:gap-0">
                     <Button type="button" variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
                         <Trash2 className="mr-2" />
