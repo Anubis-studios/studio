@@ -41,7 +41,7 @@ const creditBundles = [
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_PRO_PACK || '',
-    features: ['Generate ~1000 text posts', 'Generate ~250 images', 'Create 10 AI influencers'],
+    features: ['Generate ~1000 text posts', 'Generate ~250 images', 'Create 6 AI influencers'],
   },
   {
     name: 'Agency Power',
@@ -50,7 +50,7 @@ const creditBundles = [
     currency: 'gbp',
     currencySymbol: '£',
     priceId: process.env.NEXT_PUBLIC_PRICE_ID_AGENCY_POWER || '',
-    features: ['Generate ~4000 text posts', 'Generate ~1000 images', '10 AI influencers'],
+    features: ['Generate ~4000 text posts', 'Generate ~1000 images', 'Create 10 AI influencers'],
   },
     {
     name: 'Studio Plan',
