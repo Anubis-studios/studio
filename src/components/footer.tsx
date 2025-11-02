@@ -57,7 +57,7 @@ export default function Footer() {
             <div className="flex flex-col md:flex-row justify-between items-center">
                 <div className="flex items-center space-x-4">
                     <Icons.logo className="h-8 w-8 text-primary" />
-                    <p className="text-base text-foreground">AdCreative.ai</p>
+                    <p className="text-base text-foreground">Creator Surge A.I</p>
                 </div>
                 <div className="mt-4 md:mt-0 flex flex-wrap gap-x-6 gap-y-2 justify-center">
                     <Link href="/terms" className="text-sm text-muted-foreground hover:text-primary">Terms of Service for Online Subscribers</Link>
