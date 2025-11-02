@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getFirestore, doc, updateDoc, increment, collection, addDoc } from 'firebase/firestore';
@@ -11,11 +12,11 @@ const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
 
 // Mapping of Stripe Price IDs to the number of credits from environment variables
 const priceToCreditsMap: Record<string, number> = {
-  [process.env.PRICE_ID_STARTER_PACK as string]: 100,
+  [process.env.PRICE_ID_STARTER_PACK as string]: 50,
   [process.env.PRICE_ID_CREATOR_BUNDLE as string]: 500,
-  [process.env.PRICE_ID_PRO_PACK as string]: 1000,
-  [process.env.PRICE_ID_AGENCY_POWER as string]: 2500,
-  [process.env.PRICE_ID_STUDIO_PLAN as string]: 5000,
+  [process.env.PRICE_ID_PRO_PACK as string]: 750,
+  [process.env.PRICE_ID_AGENCY_POWER as string]: 4000,
+  [process.env.PRICE_ID_STUDIO_PLAN as string]: 9500,
 };
 
 
