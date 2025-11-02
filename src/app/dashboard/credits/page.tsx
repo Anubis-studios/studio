@@ -12,10 +12,10 @@ import { useToast } from '@/hooks/use-toast';
 import { loadStripe } from '@stripe/stripe-js';
 
 const creditBundles = [
-    { name: 'Starter Pack', price: '£5.00', credits: 100, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_100, features: ['Generate ~20 text posts', 'Generate ~20 images'] },
-    { name: 'Creator Bundle', price: '£20.00', credits: 500, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_500, features: ['Generate ~100 text posts', 'Generate ~50 images'] },
-    { name: 'Pro Pack', price: '£50.00', credits: 1500, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_750, features: ['Generate ~300 text posts', 'Generate ~150 images', 'Priority Access'] },
-    { name: 'Agency Power', price: '£100.00', credits: 4000, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_4000, features: ['Generate ~800 text posts', 'Generate ~400 images', 'API Access'] },
+    { name: 'Starter Pack', price: '£5.00', credits: 100, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_100, features: ['~20 text posts', '~20 images'] },
+    { name: 'Creator Bundle', price: '£20.00', credits: 500, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_500, features: ['~100 text posts', '~50 images'] },
+    { name: 'Pro Pack', price: '£50.00', credits: 1500, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_1500, features: ['~300 text posts', '~150 images', 'Priority Access'] },
+    { name: 'Agency Power', price: '£100.00', credits: 4000, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_4000, features: ['~800 text posts', '~400 images', 'API Access'] },
 ];
 
 function CreditsPage() {

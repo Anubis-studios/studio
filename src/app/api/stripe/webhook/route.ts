@@ -8,9 +8,8 @@ import { FieldValue } from 'firebase-admin/firestore';
 const creditMap: Record<string, number> = {
     [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_100 || '']: 100,
     [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_500 || '']: 500,
-    [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_750 || '']: 1500,
+    [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_1500 || '']: 1500,
     [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_4000 || '']: 4000,
-    [process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_9500 || '']: 9500,
 };
 
 async function handleSuccessfulPayment(session: Stripe.Checkout.Session) {
