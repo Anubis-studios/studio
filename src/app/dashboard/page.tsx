@@ -4,23 +4,26 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Loader2 } from 'lucide-react';
 import DashboardHeader from '@/components/dashboard-header';
-import { useFirebase } from '@/firebase';
+import { useUser } from '@/firebase';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function DashboardPage() {
   const influencers = PlaceHolderImages;
-  const { user, isUserLoading } = useFirebase();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
 
   const [followers, setFollowers] = useState<string[]>([]);
   const [posts, setPosts] = useState<string[]>([]);
 
   useEffect(() => {
+    // This effect runs on the client. If the user is not logged in after the auth state
+    // has been checked, it redirects them to the login page.
     if (!isUserLoading && !user) {
-      router.push('/');
+      router.push('/login');
     }
   }, [user, isUserLoading, router]);
 
@@ -32,14 +35,16 @@ export default function DashboardPage() {
     setPosts(randomPosts);
   }, []); // Empty dependency array ensures this runs once on the client after mounting
 
+  // Display a loading spinner while checking auth state.
   if (isUserLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-xl">Loading...</div>
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
   }
 
+  // If there's no user, render nothing while the redirect happens.
   if (!user) {
     return null;
   }
@@ -53,9 +58,11 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-headline">Welcome Back, {user.displayName || user.email}!</h1>
             <p className="text-muted-foreground">Here are your AI influencer projects.</p>
           </div>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            New Influencer
+          <Button asChild>
+            <Link href="/dashboard/influencers">
+               <PlusCircle className="mr-2 h-4 w-4" />
+                New Influencer
+            </Link>
           </Button>
         </div>
 

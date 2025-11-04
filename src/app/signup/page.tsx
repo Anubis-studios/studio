@@ -12,7 +12,7 @@ export default function SignupPage() {
   const { form, onSubmit, loading, handleGoogleSignIn, handleFacebookSignIn } = useAuthentication({ isLogin: false });
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center p-4">
       <Card className="mx-auto w-full max-w-sm bg-card/60 backdrop-blur-xl border-border/30">
         <CardHeader>
           <div className="flex justify-center mb-4">
@@ -88,7 +88,7 @@ export default function SignupPage() {
           </div>
           <div className="mt-4 text-center text-sm">
             Already have an account?{' '}
-            <Link href="/" className="underline">
+            <Link href="/login" className="underline">
               Login
             </Link>
           </div>
