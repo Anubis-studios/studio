@@ -50,8 +50,26 @@ const generateWebsiteFlow = ai.defineFlow(
     inputSchema: GenerateWebsiteInputSchema,
     outputSchema: GenerateWebsiteOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input, streamingCallback) => {
+    const maxRetries = 3;
+    let attempt = 0;
+
+    while (attempt < maxRetries) {
+      try {
+        const { output } = await prompt(input);
+        return output!;
+      } catch (error: any) {
+        attempt++;
+        if (error.message.includes('503') && attempt < maxRetries) {
+          // Wait for 2 seconds before retrying
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        } else {
+          // If it's not a 503 error or we've run out of retries, re-throw the error
+          throw error;
+        }
+      }
+    }
+    // This line should not be reachable, but is here for type safety
+    throw new Error('Failed to generate website after multiple retries.');
   }
 );
