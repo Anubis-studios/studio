@@ -16,8 +16,6 @@ export default function WebsiteBuilderTool() {
   const [isLoading, setIsLoading] = useState(false);
   const [websiteOutput, setWebsiteOutput] = useState<GenerateWebsiteOutput | null>(null);
 
-  const generationCost = 30;
-
   const handleGenerate = async () => {
     if (!prompt) {
       toast({
@@ -64,7 +62,7 @@ export default function WebsiteBuilderTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="text-primary" />
-            AI Website Architect (Cost: {generationCost} Credits)
+            AI Website Architect
           </CardTitle>
           <CardDescription>
             Describe the website you want to build, and let AI do the rest.
@@ -83,7 +81,7 @@ export default function WebsiteBuilderTool() {
             />
           </div>
           <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-            {isLoading ? 'Building your website...' : `Generate for ${generationCost} Credits`}
+            {isLoading ? 'Building your website...' : 'Generate Website'}
           </Button>
         </CardContent>
       </Card>

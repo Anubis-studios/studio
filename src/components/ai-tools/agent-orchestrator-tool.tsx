@@ -52,7 +52,7 @@ export default function AgentOrchestratorTool() {
         <CardHeader>
             <CardTitle className="flex items-center gap-2">
                 <Cpu className="text-primary" />
-                AI Agent Chat (Cost: 20 Credits)
+                AI Agent Chat
             </CardTitle>
             <CardDescription>
                 Give high-level commands to your AI agent to plan and generate content.

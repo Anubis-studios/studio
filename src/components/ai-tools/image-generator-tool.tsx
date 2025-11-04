@@ -19,9 +19,6 @@ export default function ImageGeneratorTool() {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const costPerImage = 5;
-  const totalCost = numVariants * costPerImage;
-
   const handleGenerate = async () => {
     if (!prompt) {
       toast({
@@ -78,7 +75,7 @@ export default function ImageGeneratorTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary" />
-            Image Generator (Cost: {costPerImage} credits/image)
+            Image Generator
           </CardTitle>
           <CardDescription>
             Create stunning images from a text prompt.
@@ -94,7 +91,7 @@ export default function ImageGeneratorTool() {
             <Input id="variants" type="number" min="1" max="4" value={numVariants} onChange={(e) => setNumVariants(parseInt(e.target.value))} disabled={!user} />
           </div>
           <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-            {isLoading ? 'Generating...' : `Generate for ${totalCost} credits`}
+            {isLoading ? 'Generating...' : 'Generate'}
           </Button>
         </CardContent>
       </Card>

@@ -9,7 +9,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { deductCredits } from '@/firebase/credits';
 
 const GenerateWebsiteInputSchema = z.object({
   prompt: z.string().describe('A detailed description of the website to be generated.'),
@@ -25,8 +24,6 @@ export type GenerateWebsiteOutput = z.infer<typeof GenerateWebsiteOutputSchema>;
 export async function generateWebsite(input: GenerateWebsiteInput): Promise<GenerateWebsiteOutput> {
   return generateWebsiteFlow(input);
 }
-
-const WEBSITE_GENERATION_COST = 30;
 
 const prompt = ai.definePrompt({
   name: 'generateWebsitePrompt',
@@ -54,8 +51,6 @@ const generateWebsiteFlow = ai.defineFlow(
     outputSchema: GenerateWebsiteOutputSchema,
   },
   async input => {
-    await deductCredits(input.userId, WEBSITE_GENERATION_COST);
-    
     const {output} = await prompt(input);
     return output!;
   }

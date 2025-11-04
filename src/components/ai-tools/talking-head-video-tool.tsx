@@ -20,8 +20,6 @@ export default function TalkingHeadVideoTool() {
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const videoCost = 50;
-
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -95,7 +93,7 @@ export default function TalkingHeadVideoTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Film className="text-primary" />
-            Talking Head Video (Cost: {videoCost} Credits)
+            Talking Head Video
           </CardTitle>
           <CardDescription>
             Create a lip-synced video from an image and a script.
@@ -123,7 +121,7 @@ export default function TalkingHeadVideoTool() {
             />
           </div>
           <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-            {isLoading ? 'Generating Video...' : `Generate for ${videoCost} Credits`}
+            {isLoading ? 'Generating Video...' : 'Generate Video'}
           </Button>
         </CardContent>
       </Card>

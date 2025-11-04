@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z}from 'genkit';
-import { deductCredits } from '@/firebase/credits';
 
 const GenerateImageVariantsInputSchema = z.object({
   prompt: z.string().describe('The text prompt to use for generating the image variants.'),
@@ -33,8 +32,6 @@ export async function generateImageVariants(input: GenerateImageVariantsInput): 
   return generateImageVariantsFlow(input);
 }
 
-const IMAGE_VARIANT_COST = 5;
-
 const generateImageVariantsTool = ai.defineTool(
     {
         name: 'generateImageVariants',
@@ -43,9 +40,6 @@ const generateImageVariantsTool = ai.defineTool(
         outputSchema: GenerateImageVariantsOutputSchema,
     },
     async (input) => {
-        const totalCost = input.numVariants * IMAGE_VARIANT_COST;
-        await deductCredits(input.userId, totalCost);
-        
         const imageUrls: string[] = [];
         for (let i = 0; i < input.numVariants; i++) {
             const {media} = await ai.generate({

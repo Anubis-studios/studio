@@ -9,7 +9,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { deductCredits } from '@/firebase/credits';
 
 const GenerateTalkingHeadVideoInputSchema = z.object({
   image: z
@@ -40,8 +39,6 @@ export async function generateTalkingHeadVideo(
   return generateTalkingHeadVideoFlow(input);
 }
 
-const VIDEO_GENERATION_COST = 50;
-
 const generateTalkingHeadVideoTool = ai.defineTool(
     {
         name: 'generateTalkingHeadVideo',
@@ -50,8 +47,6 @@ const generateTalkingHeadVideoTool = ai.defineTool(
         outputSchema: GenerateTalkingHeadVideoOutputSchema,
     },
     async (input) => {
-        await deductCredits(input.userId, VIDEO_GENERATION_COST);
-
         let {operation} = await ai.generate({
           model: 'googleai/veo-2.0-generate-001',
           prompt: [

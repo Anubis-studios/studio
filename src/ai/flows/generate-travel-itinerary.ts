@@ -9,7 +9,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { deductCredits } from '@/firebase/credits';
 
 const GenerateTravelItineraryInputSchema = z.object({
   destination: z.string().describe('The city and country of the travel destination.'),
@@ -41,8 +40,6 @@ export async function generateTravelItinerary(input: GenerateTravelItineraryInpu
   return generateTravelItineraryFlow(input);
 }
 
-const ITINERARY_GENERATION_COST = 5;
-
 const generateTravelItineraryTool = ai.defineTool(
     {
         name: 'generateTravelItinerary',
@@ -51,8 +48,6 @@ const generateTravelItineraryTool = ai.defineTool(
         outputSchema: GenerateTravelItineraryOutputSchema,
     },
     async (input) => {
-        await deductCredits(input.userId, ITINERARY_GENERATION_COST);
-
         const {output} = await ai.generate({
             prompt: `You are an expert travel agent. Create a personalized travel itinerary based on the user's input.
 

@@ -118,7 +118,7 @@ export default function LaunchedBotPage() {
          <Card className="flex-1 flex flex-col bg-card/60 backdrop-blur-xl border-border/30 w-full max-w-4xl mx-auto">
             <CardHeader>
                 <CardTitle>Chat with {bot.name}</CardTitle>
-                <CardDescription>This is a live interface for your Mini App. (Agent Cost: 20 Credits)</CardDescription>
+                <CardDescription>This is a live interface for your Mini App.</CardDescription>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col">
                 <ScrollArea className="flex-1 pr-4 -mr-4 mb-4">

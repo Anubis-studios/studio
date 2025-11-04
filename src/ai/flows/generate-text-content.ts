@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { deductCredits } from '@/firebase/credits';
 
 const GenerateTextContentInputSchema = z.object({
   templateName: z.string().describe('The name of the template to use.'),
@@ -29,8 +28,6 @@ export async function generateTextContent(input: GenerateTextContentInput): Prom
   return generateTextContentFlow(input);
 }
 
-const TEXT_GENERATION_COST = 1;
-
 const generateTextContentTool = ai.defineTool(
     {
         name: 'generateTextContent',
@@ -39,8 +36,6 @@ const generateTextContentTool = ai.defineTool(
         outputSchema: GenerateTextContentOutputSchema,
     },
     async (input) => {
-        await deductCredits(input.userId, TEXT_GENERATION_COST);
-
         const {output} = await ai.generate({
             prompt: `You are an AI content creation assistant. Your task is to generate text content based on the provided template and topic.
 

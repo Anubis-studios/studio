@@ -72,7 +72,7 @@ export default function ContentPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="text-primary" />
-              Content Generator (Cost: 1 Credit)
+              Content Generator
             </CardTitle>
             <CardDescription>
               Create compelling text content for your AI influencer.

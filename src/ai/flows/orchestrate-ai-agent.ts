@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { deductCredits } from '@/firebase/credits';
 import { generateTextContent } from './generate-text-content';
 import { generateImageVariants } from './generate-image-variants';
 import { generateTalkingHeadVideo } from './generate-talking-head-video';
@@ -38,8 +37,6 @@ export async function orchestrateAIAgent(input: OrchestrateAIAgentInput): Promis
   return orchestrateAIAgentFlow(input);
 }
 
-const AGENT_ORCHESTRATION_COST = 20;
-
 const orchestrateAIAgentFlow = ai.defineFlow(
   {
     name: 'orchestrateAIAgentFlow',
@@ -47,8 +44,6 @@ const orchestrateAIAgentFlow = ai.defineFlow(
     outputSchema: OrchestrateAIAgentOutputSchema,
   },
   async input => {
-    await deductCredits(input.userId, AGENT_ORCHESTRATION_COST);
-
     const {output} = await ai.generate({
         prompt: `You are an AI agent orchestrator responsible for managing the content strategy of AI influencers.
 

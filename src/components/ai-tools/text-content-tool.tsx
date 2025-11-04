@@ -20,8 +20,6 @@ export default function TextContentTool() {
   const [generatedContent, setGeneratedContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const generationCost = 1;
-
   const handleGenerate = async () => {
     if (!topic) {
       toast({
@@ -75,7 +73,7 @@ export default function TextContentTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary" />
-            Content Generator (Cost: {generationCost} Credit)
+            Content Generator
           </CardTitle>
           <CardDescription>
             Create compelling text content for your AI influencer.
@@ -111,7 +109,7 @@ export default function TextContentTool() {
             />
           </div>
           <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-            {isLoading ? 'Generating...' : `Generate for ${generationCost} Credit`}
+            {isLoading ? 'Generating...' : `Generate`}
           </Button>
         </CardContent>
       </Card>

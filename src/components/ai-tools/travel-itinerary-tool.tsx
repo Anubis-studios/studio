@@ -21,8 +21,6 @@ export default function TravelItineraryTool() {
   const [isLoading, setIsLoading] = useState(false);
   const [itinerary, setItinerary] = useState<GenerateTravelItineraryOutput | null>(null);
 
-  const itineraryCost = 5;
-
   const handleGenerate = async () => {
     if (!destination || !duration) {
       toast({
@@ -70,7 +68,7 @@ export default function TravelItineraryTool() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Plane className="text-primary" />
-            Travel Planner (Cost: {itineraryCost} Credits)
+            Travel Planner
           </CardTitle>
           <CardDescription>
             Plan your next adventure with a personalized AI-generated itinerary.
@@ -96,7 +94,7 @@ export default function TravelItineraryTool() {
             />
           </div>
           <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-            {isLoading ? 'Crafting your journey...' : `Generate for ${itineraryCost} Credits`}
+            {isLoading ? 'Crafting your journey...' : `Generate`}
           </Button>
         </CardContent>
       </Card>
