@@ -13,29 +13,17 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search, Settings, User, LogOut } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { useAuth, useUser } from '@/firebase';
-import { signOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
+import { useUser } from '@/firebase';
 import Link from 'next/link';
+import { useAuthentication } from '@/hooks/useAuth';
 
 type DashboardHeaderProps = {
   title: string;
 };
 
 export default function DashboardHeader({ title }: DashboardHeaderProps) {
-  const auth = useAuth();
-  const user = useUser();
-  const router = useRouter();
-  const { toast } = useToast();
-
-  const handleLogout = async () => {
-    if (auth) {
-      await signOut(auth);
-      toast({title: "Logged Out", description: "You have been successfully logged out."})
-      router.push('/');
-    }
-  };
+  const { user } = useUser();
+  const { handleLogout } = useAuthentication();
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-background/95 backdrop-blur-sm px-4 md:px-6 sticky top-0 z-10">
@@ -90,3 +78,5 @@ export default function DashboardHeader({ title }: DashboardHeaderProps) {
     </header>
   );
 }
+
+    

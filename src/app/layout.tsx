@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import PublicHeader from '@/components/public-header';
 import Footer from '@/components/footer';
 
 export const metadata: Metadata = {
@@ -24,13 +25,16 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased flex flex-col min-h-screen">
         <FirebaseClientProvider>
+          <PublicHeader />
           <div className="flex-grow">
             {children}
           </div>
+          <Footer />
         </FirebaseClientProvider>
-        <Footer />
         <Toaster />
       </body>
     </html>
   );
 }
+
+    

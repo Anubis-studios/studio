@@ -33,8 +33,7 @@ import {
   Wand2,
   Zap,
 } from 'lucide-react';
-import { useAuth, useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { signOut } from 'firebase/auth';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
@@ -43,17 +42,17 @@ import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
 import { doc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
+import { useAuthentication } from '@/hooks/useAuth';
 
 const MainSidebar = () => {
   const pathname = usePathname();
-  const auth = useAuth();
   const { user } = useUser();
   const firestore = useFirestore();
-  const router = useRouter();
-  const { toast } = useToast();
   
   const [creationOpen, setCreationOpen] = useState(true);
   const [contentOpen, setContentOpen] = useState(true);
+
+  const { handleLogout } = useAuthentication();
 
   const userProfileRef = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
@@ -62,13 +61,6 @@ const MainSidebar = () => {
 
   const { data: userProfile } = useDoc(userProfileRef);
 
-  const handleLogout = async () => {
-    if (auth) {
-      await signOut(auth);
-      toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
-      router.push('/');
-    }
-  };
 
   const creationItems = [
     { href: '/dashboard/influencers', label: 'Influencers', icon: Users },
@@ -218,3 +210,5 @@ const MainSidebar = () => {
 };
 
 export default MainSidebar;
+
+    

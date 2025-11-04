@@ -11,9 +11,12 @@ import {
   GoogleAuthProvider,
   FacebookAuthProvider,
   signInWithPopup,
+  User,
 } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { setDoc, doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -28,9 +31,25 @@ type UseAuthProps = {
   isLogin?: boolean;
 };
 
+const createSessionCookie = async (idToken: string) => {
+    const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+    });
+    if (!res.ok) {
+        throw new Error('Failed to create session cookie');
+    }
+};
+
+const deleteSessionCookie = async () => {
+  await fetch('/api/auth/session', { method: 'DELETE' });
+}
+
 export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   const router = useRouter();
   const auth = useFirebaseAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
@@ -45,6 +64,29 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     },
   });
 
+  // Helper function to create user profile and session
+  const handleSuccessfulAuth = async (user: User, username?: string) => {
+    const idToken = await user.getIdToken();
+    await createSessionCookie(idToken);
+
+    // Create user profile in Firestore on signup
+    if (!isLogin && firestore) {
+      const userProfileRef = doc(firestore, 'users', user.uid);
+      await setDoc(userProfileRef, {
+        id: user.uid,
+        userId: user.uid,
+        email: user.email,
+        displayName: username || user.displayName,
+        photoURL: user.photoURL,
+        createdAt: new Date().toISOString(),
+        credits: 100, // Initial credits
+      }, { merge: true });
+    }
+
+    toast({ title: isLogin ? 'Login Successful' : 'Signup Successful', description: 'Welcome!' });
+    router.push('/dashboard');
+  }
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
     if (!auth) {
@@ -58,13 +100,12 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     }
     try {
       if (isLogin) {
-        await signInWithEmailAndPassword(auth, values.email, values.password);
-        toast({ title: 'Login Successful', description: 'Welcome back!' });
-        router.push('/dashboard');
+        const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+        await handleSuccessfulAuth(userCredential.user);
       } else {
-        await createUserWithEmailAndPassword(auth, values.email, values.password);
-        toast({ title: 'Signup Successful', description: 'Your account has been created.' });
-        router.push('/dashboard');
+        const signupValues = values as z.infer<typeof signupSchema>;
+        const userCredential = await createUserWithEmailAndPassword(auth, signupValues.email, signupValues.password);
+        await handleSuccessfulAuth(userCredential.user, signupValues.username);
       }
     } catch (error: any) {
       toast({
@@ -77,9 +118,9 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setLoading(true);
-    if (!auth) {
+  const handleProviderSignIn = async (provider: GoogleAuthProvider | FacebookAuthProvider) => {
+      setLoading(true);
+       if (!auth) {
         toast({
             variant: "destructive",
             title: "Authentication not ready",
@@ -89,55 +130,37 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
         return;
     }
     try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        toast({ title: "Login Successful", description: "Welcome!" });
-        router.push('/dashboard');
+        const result = await signInWithPopup(auth, provider);
+        await handleSuccessfulAuth(result.user);
     } catch (error: any) {
-        // Don't show an error toast if the user closes the popup
         if (error.code === 'auth/popup-closed-by-user') {
+            setLoading(false);
             return;
         }
         toast({
             variant: "destructive",
-            title: "Google Sign-In Failed",
+            title: "Sign-In Failed",
             description: error.message,
         });
     } finally {
         setLoading(false);
     }
-  };
+  }
 
-  const handleFacebookSignIn = async () => {
-    setLoading(true);
-    if (!auth) {
-      toast({
-        variant: 'destructive',
-        title: 'Authentication not ready',
-        description: 'Firebase auth is not initialized.',
-      });
-      setLoading(false);
-      return;
-    }
-    try {
-      const provider = new FacebookAuthProvider();
-      await signInWithPopup(auth, provider);
-      toast({ title: 'Login Successful', description: 'Welcome!' });
-      router.push('/dashboard');
-    } catch (error: any) {
-      if (error.code === 'auth/popup-closed-by-user') {
-        return;
-      }
-      toast({
-        variant: 'destructive',
-        title: 'Facebook Sign-In Failed',
-        description: error.message,
-      });
-    } finally {
-      setLoading(false);
+  const handleGoogleSignIn = () => handleProviderSignIn(new GoogleAuthProvider());
+  const handleFacebookSignIn = () => handleProviderSignIn(new FacebookAuthProvider());
+  
+  const handleLogout = async () => {
+    if (auth) {
+      await auth.signOut();
+      await deleteSessionCookie();
+      toast({ title: "Logged Out", description: "You have been successfully logged out." });
+      router.push('/login');
     }
   };
 
 
-  return { form, onSubmit, loading, handleGoogleSignIn, handleFacebookSignIn };
+  return { form, onSubmit, loading, handleGoogleSignIn, handleFacebookSignIn, handleLogout };
 };
+
+    
