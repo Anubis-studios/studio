@@ -13,13 +13,14 @@ import {z} from 'genkit';
 const GenerateAIInfluencerHeadshotsInputSchema = z.object({
   baseImage: z
     .string()
+    .optional()
     .describe(
-      "A base image of the AI influencer, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "A base image of the AI influencer, as a data URI. If empty, a new influencer is created based on the prompt. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   age: z.string().describe('The age of the AI influencer.'),
   style: z.string().describe('The style of the AI influencer (e.g., cartoon, photorealistic).'),
   emotion: z.string().describe('The emotion of the AI influencer (e.g., happy, sad, angry).'),
-  userId: z.string().describe('The ID of the user requesting the generation.'),
+  prompt: z.string().describe('A text prompt describing the influencer to generate.'),
 });
 export type GenerateAIInfluencerHeadshotsInput = z.infer<typeof GenerateAIInfluencerHeadshotsInputSchema>;
 
@@ -37,17 +38,26 @@ export async function generateAIInfluencerHeadshots(input: GenerateAIInfluencerH
 const generateAIInfluencerHeadshotsTool = ai.defineTool(
   {
     name: 'generateAIInfluencerHeadshots',
-    description: 'Generates a headshot for an AI influencer with a specified age, style, and emotion from a base image.',
+    description: 'Generates a headshot for an AI influencer with a specified age, style, and emotion from a base image or a text prompt.',
     inputSchema: GenerateAIInfluencerHeadshotsInputSchema,
     outputSchema: GenerateAIInfluencerHeadshotsOutputSchema,
   },
   async input => {
+
+    const modelToUse = input.baseImage 
+      ? 'googleai/gemini-2.5-flash-image-preview' 
+      : 'googleai/imagen-4.0-fast-generate-001';
+
+    const promptPayload: any = input.baseImage
+      ? [
+          {media: {url: input.baseImage}},
+          {text: `Generate an image of this person with age: ${input.age}, style: ${input.style}, and emotion: ${input.emotion}. Additional prompt: ${input.prompt}`},
+        ]
+      : input.prompt;
+
     const {media} = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
-      prompt: [
-        {media: {url: input.baseImage}},
-        {text: `Generate an image of an AI influencer with age: ${input.age}, style: ${input.style}, and emotion: ${input.emotion}.`},
-      ],
+      model: modelToUse,
+      prompt: promptPayload,
       config: {
         responseModalities: ['IMAGE'],
       },
