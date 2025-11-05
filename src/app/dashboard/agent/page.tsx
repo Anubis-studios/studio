@@ -4,11 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import DashboardHeader from '@/components/dashboard-header';
-import { Bot, Cpu, Send, Sparkles } from 'lucide-react';
+import { Bot, Cpu, Send, Sparkles, Zap } from 'lucide-react';
 import { orchestrateAIAgent } from '@/ai/flows/orchestrate-ai-agent';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@/firebase';
+import Paywall from '@/components/Paywall';
+import { deductCredits } from '@/firebase/credits';
+
+const AGENT_COMMAND_COST = 25;
 
 interface Message {
   role: 'user' | 'agent';
@@ -33,8 +37,13 @@ export default function AgentPage() {
     setIsLoading(true);
 
     try {
+      await deductCredits(user.uid, AGENT_COMMAND_COST);
       const result = await orchestrateAIAgent({ command: currentCommand, userId: user.uid });
       setMessages([...newMessages, { role: 'agent', content: result.executionResult }]);
+       toast({
+        title: 'Agent Executed Command!',
+        description: `${AGENT_COMMAND_COST} credits were deducted.`,
+      });
     } catch (error: any) {
       console.error('Orchestration Error:', error);
       toast({
@@ -49,6 +58,7 @@ export default function AgentPage() {
   };
 
   return (
+    <Paywall>
     <div className="flex flex-col h-full">
       <DashboardHeader title="AI Agent Orchestrator" />
       <main className="flex-1 p-4 md:p-6 flex flex-col">
@@ -102,10 +112,14 @@ export default function AgentPage() {
                             <Send className="h-4 w-4" />
                         </Button>
                     </form>
+                     <p className="text-xs text-muted-foreground text-center mt-2">
+                        Cost: {AGENT_COMMAND_COST} credits per command.
+                    </p>
                 </CardContent>
             </Card>
         </div>
       </main>
     </div>
+    </Paywall>
   );
 }

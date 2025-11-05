@@ -7,6 +7,7 @@ import DashboardHeader from '@/components/dashboard-header';
 import { Send, MessageSquare, User } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import Paywall from '@/components/Paywall';
 
 interface Message {
   id: number;
@@ -73,6 +74,7 @@ export default function MessagesPage() {
 
 
   return (
+    <Paywall>
     <div className="flex flex-col h-full">
       <DashboardHeader title="Direct Messages" />
       <main className="flex-1 p-4 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto h-[calc(100vh_-_100px)]">
@@ -146,5 +148,6 @@ export default function MessagesPage() {
         </Card>
       </main>
     </div>
+    </Paywall>
   );
 }

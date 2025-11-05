@@ -6,11 +6,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import DashboardHeader from '@/components/dashboard-header';
-import { FileText, Sparkles } from 'lucide-react';
+import { FileText, Sparkles, Zap } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { generateTextContent } from '@/ai/flows/generate-text-content';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase';
+import Paywall from '@/components/Paywall';
+import { deductCredits } from '@/firebase/credits';
+
+const TEXT_GENERATION_COST = 5;
 
 export default function ContentPage() {
   const { toast } = useToast();
@@ -44,6 +48,7 @@ export default function ContentPage() {
     setGeneratedContent('');
 
     try {
+      await deductCredits(user.uid, TEXT_GENERATION_COST);
       const result = await generateTextContent({
         templateName: template,
         topic: topic,
@@ -51,6 +56,10 @@ export default function ContentPage() {
         userId: user.uid,
       });
       setGeneratedContent(result.content);
+      toast({
+        title: 'Content Generated!',
+        description: `${TEXT_GENERATION_COST} credits were deducted.`,
+      });
     } catch (error: any) {
       console.error('Content Generation Error:', error);
       toast({
@@ -65,6 +74,7 @@ export default function ContentPage() {
 
 
   return (
+    <Paywall>
     <div className="flex flex-col h-full">
       <DashboardHeader title="Content Studio" />
       <main className="flex-1 p-4 md:p-6 grid md:grid-cols-2 gap-6 max-w-7xl mx-auto">
@@ -108,7 +118,12 @@ export default function ContentPage() {
               />
             </div>
             <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-              {isLoading ? 'Generating...' : 'Generate Content'}
+               {isLoading ? 'Generating...' : (
+                <div className="flex items-center gap-2">
+                  <Zap />
+                  <span>Generate ({TEXT_GENERATION_COST} credits)</span>
+                </div>
+              )}
             </Button>
           </CardContent>
         </Card>
@@ -137,5 +152,6 @@ export default function ContentPage() {
         </Card>
       </main>
     </div>
+    </Paywall>
   );
 }

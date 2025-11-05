@@ -32,6 +32,7 @@ import {
   Sparkles,
   Wand2,
   Zap,
+  Lock,
 } from 'lucide-react';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -59,8 +60,9 @@ const MainSidebar = () => {
     return doc(firestore, 'users', user.uid);
   }, [firestore, user?.uid]);
 
-  const { data: userProfile } = useDoc(userProfileRef);
+  const { data: userProfile } = useDoc<{credits: number}>(userProfileRef);
 
+  const hasPurchased = userProfile && userProfile.credits > 0;
 
   const creationItems = [
     { href: '/dashboard/influencers', label: 'Influencers', icon: Users },
@@ -75,6 +77,26 @@ const MainSidebar = () => {
     { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
   ];
 
+  const renderLockedButton = (item: {href: string, label: string, icon: React.ElementType}) => (
+     <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={{ children: 'Purchase credits to unlock' }} disabled>
+        <Link href={item.href}>
+          <item.icon />
+          <span>{item.label}</span>
+          <Lock className="ml-auto h-3 w-3" />
+        </Link>
+      </SidebarMenuButton>
+  )
+
+  const renderButton = (item: {href: string, label: string, icon: React.ElementType}) => (
+     <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={{ children: item.label }}>
+        <Link href={item.href}>
+          <item.icon />
+          <span>{item.label}</span>
+        </Link>
+      </SidebarMenuButton>
+  )
+
+
   return (
     <>
       <SidebarHeader>
@@ -88,12 +110,7 @@ const MainSidebar = () => {
       <SidebarContent className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={{ children: 'Home' }}>
-              <Link href="/dashboard">
-                <LayoutGrid />
-                <span>Home</span>
-              </Link>
-            </SidebarMenuButton>
+            {hasPurchased ? renderButton({href: '/dashboard', label: 'Home', icon: LayoutGrid}) : renderLockedButton({href: '/dashboard', label: 'Home', icon: LayoutGrid})}
           </SidebarMenuItem>
           
           <Collapsible open={creationOpen} onOpenChange={setCreationOpen}>
@@ -108,12 +125,7 @@ const MainSidebar = () => {
               <SidebarMenuSub>
                 {creationItems.map((item) => (
                   <SidebarMenuSubItem key={item.href}>
-                    <SidebarMenuSubButton asChild isActive={pathname === item.href}>
-                      <Link href={item.href}>
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuSubButton>
+                    {hasPurchased ? renderButton(item) : renderLockedButton(item)}
                   </SidebarMenuSubItem>
                 ))}
               </SidebarMenuSub>
@@ -132,12 +144,7 @@ const MainSidebar = () => {
               <SidebarMenuSub>
                 {contentItems.map((item) => (
                   <SidebarMenuSubItem key={item.href}>
-                    <SidebarMenuSubButton asChild isActive={pathname === item.href}>
-                      <Link href={item.href}>
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuSubButton>
+                     {hasPurchased ? renderButton(item) : renderLockedButton(item)}
                   </SidebarMenuSubItem>
                 ))}
               </SidebarMenuSub>
@@ -145,20 +152,10 @@ const MainSidebar = () => {
           </Collapsible>
           
            <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname === '/dashboard/analytics'} tooltip={{ children: 'Analytics' }}>
-              <Link href="/dashboard/analytics">
-                <BarChart2 />
-                <span>Analytics</span>
-              </Link>
-            </SidebarMenuButton>
+             {hasPurchased ? renderButton({href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2}) : renderLockedButton({href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2})}
           </SidebarMenuItem>
            <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/ai-tools')} tooltip={{ children: 'AI Tools' }}>
-              <Link href="/dashboard/ai-tools">
-                <Wand2 />
-                <span>AI Tools</span>
-              </Link>
-            </SidebarMenuButton>
+            {hasPurchased ? renderButton({href: '/dashboard/ai-tools', label: 'AI Tools', icon: Wand2}) : renderLockedButton({href: '/dashboard/ai-tools', label: 'AI Tools', icon: Wand2})}
           </SidebarMenuItem>
 
         </SidebarMenu>
@@ -210,5 +207,3 @@ const MainSidebar = () => {
 };
 
 export default MainSidebar;
-
-    

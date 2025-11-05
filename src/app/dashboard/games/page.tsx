@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Zap } from 'lucide-react';
 import DashboardHeader from '@/components/dashboard-header';
+import Paywall from '@/components/Paywall';
 
 export default function GamesPage() {
   const games = [
@@ -30,6 +31,7 @@ export default function GamesPage() {
   ];
 
   return (
+    <Paywall>
     <div className="flex flex-col h-full">
       <DashboardHeader title="Interactive Games" />
       <main className="flex-1 p-4 md:p-6">
@@ -58,5 +60,6 @@ export default function GamesPage() {
         </div>
       </main>
     </div>
+    </Paywall>
   );
 }

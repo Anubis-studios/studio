@@ -7,9 +7,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { generateImageVariants } from '@/ai/flows/generate-image-variants';
 import { useToast } from '@/hooks/use-toast';
-import { Sparkles, Download } from 'lucide-react';
+import { Sparkles, Download, Zap } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@/firebase';
+import { deductCredits } from '@/firebase/credits';
+
+const IMAGE_GENERATION_COST = 10;
 
 export default function ImageGeneratorTool() {
   const { toast } = useToast();
@@ -37,17 +40,24 @@ export default function ImageGeneratorTool() {
       });
       return;
     }
+    
+    const totalCost = numVariants * IMAGE_GENERATION_COST;
 
     setIsLoading(true);
     setImageUrls([]);
 
     try {
+      await deductCredits(user.uid, totalCost);
       const result = await generateImageVariants({
         prompt: prompt,
         numVariants: numVariants,
         userId: user.uid,
       });
       setImageUrls(result.imageUrls);
+      toast({
+        title: 'Images Generated!',
+        description: `${totalCost} credits were deducted.`,
+      });
     } catch (error: any) {
       console.error('Image Generation Error:', error);
       toast({
@@ -91,7 +101,12 @@ export default function ImageGeneratorTool() {
             <Input id="variants" type="number" min="1" max="4" value={numVariants} onChange={(e) => setNumVariants(parseInt(e.target.value))} disabled={!user} />
           </div>
           <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-            {isLoading ? 'Generating...' : 'Generate'}
+             {isLoading ? 'Generating...' : (
+              <div className="flex items-center gap-2">
+                <Zap />
+                <span>Generate ({numVariants * IMAGE_GENERATION_COST} credits)</span>
+              </div>
+            )}
           </Button>
         </CardContent>
       </Card>

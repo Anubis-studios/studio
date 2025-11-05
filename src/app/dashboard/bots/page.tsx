@@ -62,6 +62,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useRouter } from 'next/navigation';
+import Paywall from '@/components/Paywall';
 
 const botSchema = z.object({
   name: z.string().min(1, 'Bot name is required.'),
@@ -196,6 +197,7 @@ export default function BotsPage() {
   };
 
   return (
+    <Paywall>
     <>
       <div className="flex flex-col h-full">
         <DashboardHeader title="Bot & Mini App Builder" />
@@ -456,5 +458,6 @@ export default function BotsPage() {
         </AlertDialogContent>
     </AlertDialog>
     </>
+    </Paywall>
   );
 }

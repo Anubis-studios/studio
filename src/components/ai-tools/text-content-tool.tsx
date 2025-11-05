@@ -5,11 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, Sparkles } from 'lucide-react';
+import { FileText, Sparkles, Zap } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { generateTextContent } from '@/ai/flows/generate-text-content';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase';
+import { deductCredits } from '@/firebase/credits';
+
+const TEXT_GENERATION_COST = 5;
 
 export default function TextContentTool() {
   const { toast } = useToast();
@@ -43,6 +46,7 @@ export default function TextContentTool() {
     setGeneratedContent('');
 
     try {
+      await deductCredits(user.uid, TEXT_GENERATION_COST);
       const result = await generateTextContent({
         templateName: template,
         topic: topic,
@@ -50,6 +54,10 @@ export default function TextContentTool() {
         userId: user.uid,
       });
       setGeneratedContent(result.content);
+       toast({
+        title: 'Content Generated!',
+        description: `${TEXT_GENERATION_COST} credits were deducted.`,
+      });
     } catch (error: any) {
       console.error('Content Generation Error:', error);
       toast({
@@ -109,7 +117,12 @@ export default function TextContentTool() {
             />
           </div>
           <Button onClick={handleGenerate} disabled={isLoading || !user} className="w-full">
-            {isLoading ? 'Generating...' : `Generate`}
+            {isLoading ? 'Generating...' : (
+              <div className="flex items-center gap-2">
+                <Zap />
+                <span>Generate ({TEXT_GENERATION_COST} credits)</span>
+              </div>
+            )}
           </Button>
         </CardContent>
       </Card>

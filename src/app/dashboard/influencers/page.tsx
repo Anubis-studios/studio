@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import DashboardHeader from '@/components/dashboard-header';
-import { PlusCircle, User, Loader2 } from 'lucide-react';
+import { PlusCircle, User, Loader2, Zap } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
@@ -18,7 +18,10 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { generateAIInfluencerHeadshots } from '@/ai/flows/generate-ai-influencer-headshots';
+import Paywall from '@/components/Paywall';
+import { deductCredits } from '@/firebase/credits';
 
+const INFLUENCER_CREATION_COST = 50;
 
 const influencerSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters."),
@@ -73,12 +76,13 @@ export default function InfluencersPage() {
         setIsSubmitting(true);
 
         try {
-            toast({ title: "Generating avatar...", description: "The AI is creating a unique look for your influencer. This may take a moment." });
+            toast({ title: "Deducting credits...", description: `Charging ${INFLUENCER_CREATION_COST} credits for new influencer.` });
+            await deductCredits(user.uid, INFLUENCER_CREATION_COST);
+
+            toast({ title: "Generating avatar...", description: "The AI is creating a unique look. This may take a moment." });
             
             // 1. Generate the base avatar image
             const { generatedImage } = await generateAIInfluencerHeadshots({
-                // The baseImage isn't strictly needed for the first generation, so we send an empty string. 
-                // The prompt will rely on the description. A more advanced version could use a base image.
                 baseImage: '', 
                 age: '25', // Default age for generation
                 style: data.avatarStyle,
@@ -90,7 +94,7 @@ export default function InfluencersPage() {
                 throw new Error("Avatar generation failed. The AI didn't return an image.");
             }
 
-            toast({ title: "Avatar created! Saving influencer...", description: "Your new influencer is being saved to your profile." });
+            toast({ title: "Avatar created! Saving influencer...", description: "Your new influencer is being saved." });
 
             // 2. Save the influencer to Firestore
             await addDoc(influencersCollectionRef, {
@@ -102,7 +106,7 @@ export default function InfluencersPage() {
                 createdAt: serverTimestamp()
             });
 
-            toast({ title: "Influencer Created!", description: `${data.name} is now live.` });
+            toast({ title: "Influencer Created!", description: `${data.name} is now live and ${INFLUENCER_CREATION_COST} credits have been deducted.` });
             form.reset();
 
         } catch (error: any) {
@@ -119,6 +123,7 @@ export default function InfluencersPage() {
 
 
   return (
+    <Paywall>
     <div className="flex flex-col h-full">
       <DashboardHeader title="Manage Influencers" />
       <main className="flex-1 p-4 md:p-6 space-y-6">
@@ -244,10 +249,16 @@ export default function InfluencersPage() {
                             </div>
                         )}
                     />
-                  <Button type="submit" className="w-full" disabled={isSubmitting || !user}>
-                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isSubmitting ? 'Creating...' : 'Create Influencer'}
-                  </Button>
+                    <Button type="submit" className="w-full" disabled={isSubmitting || !user}>
+                      {isSubmitting ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <Zap />
+                          <span>Create ({INFLUENCER_CREATION_COST} credits)</span>
+                        </div>
+                      )}
+                    </Button>
                 </form>
               </CardContent>
             </Card>
@@ -255,5 +266,6 @@ export default function InfluencersPage() {
         </Tabs>
       </main>
     </div>
+    </Paywall>
   );
 }

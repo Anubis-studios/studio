@@ -7,9 +7,11 @@ import { aiToolsCategories } from '@/lib/ai-tools-data';
 import { Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { slugify } from '@/lib/utils';
+import Paywall from '@/components/Paywall';
 
 export default function AiToolsPage() {
   return (
+    <Paywall>
     <div className="flex flex-col h-full">
       <DashboardHeader title="AI Tools Directory" />
       <main className="flex-1 p-4 md:p-6">
@@ -64,5 +66,6 @@ export default function AiToolsPage() {
         </div>
       </main>
     </div>
+    </Paywall>
   );
 }

@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import Paywall from '@/components/Paywall';
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -33,6 +34,7 @@ export default function UploadPage() {
   };
 
   return (
+    <Paywall>
     <div className="flex flex-col h-full">
       <DashboardHeader title="Upload Content" />
       <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
@@ -103,5 +105,6 @@ export default function UploadPage() {
         </Card>
       </main>
     </div>
+    </Paywall>
   );
 }
