@@ -54,7 +54,8 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     // Create user profile in Firestore on signup
     if (!isLogin && firestore) {
       const userProfileRef = doc(firestore, 'users', user.uid);
-      await setDoc(userProfileRef, {
+      
+      const userProfileData: any = {
         id: user.uid,
         userId: user.uid,
         email: user.email,
@@ -62,7 +63,13 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
         photoURL: user.photoURL,
         createdAt: new Date().toISOString(),
         credits: 100, // Initial credits
-      }, { merge: true });
+      };
+
+      if (user.email === 'epticwolf27@gmail.com') {
+        userProfileData.isAdmin = true;
+      }
+      
+      await setDoc(userProfileRef, userProfileData, { merge: true });
     }
 
     toast({ title: isLogin ? 'Login Successful' : 'Signup Successful', description: 'Welcome!' });
