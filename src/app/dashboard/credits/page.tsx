@@ -43,7 +43,7 @@ const lifetimeBundle = {
 };
 
 const PayPalButton = ({ hostedButtonId }: { hostedButtonId: string }) => {
-  const containerId = `paypal-container-${hostedButtonId}-${Math.random().toString(36).substring(7)}`;
+  const containerId = `paypal-container-${hostedButtonId}`;
 
   useEffect(() => {
     if (window.paypal) {
