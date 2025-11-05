@@ -28,7 +28,7 @@ declare global {
 
 const creditBundles = [
     { name: 'Starter Pack', price: '£5.00', credits: 100, paypalHostedButtonId: 'R79TPYQ9FWVMS', features: ['~20 text posts', '~20 images'] },
-    { name: 'Creator Bundle', price: '£20.00', credits: 500, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_500, features: ['~100 text posts', '~50 images'] },
+    { name: 'Creator Bundle', price: '£20.00', credits: 500, paypalHostedButtonId: '3FSLR3N9H2BZA', features: ['~100 text posts', '~50 images'] },
     { name: 'Pro Pack', price: '£50.00', credits: 1500, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_1500, features: ['~300 text posts', '~150 images', 'Priority Access'] },
     { name: 'Agency Power', price: '£100.00', credits: 4000, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_4000, features: ['~800 text posts', '~400 images', 'API Access'] },
 ];
