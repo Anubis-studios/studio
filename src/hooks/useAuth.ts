@@ -31,21 +31,6 @@ type UseAuthProps = {
   isLogin?: boolean;
 };
 
-const createSessionCookie = async (idToken: string) => {
-    const res = await fetch('/api/auth/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken }),
-    });
-    if (!res.ok) {
-        throw new Error('Failed to create session cookie');
-    }
-};
-
-const deleteSessionCookie = async () => {
-  await fetch('/api/auth/session', { method: 'DELETE' });
-}
-
 export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   const router = useRouter();
   const auth = useFirebaseAuth();
@@ -66,9 +51,6 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
 
   // Helper function to create user profile and session
   const handleSuccessfulAuth = async (user: User, username?: string) => {
-    const idToken = await user.getIdToken();
-    await createSessionCookie(idToken);
-
     // Create user profile in Firestore on signup
     if (!isLogin && firestore) {
       const userProfileRef = doc(firestore, 'users', user.uid);
@@ -131,7 +113,10 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     }
     try {
         const result = await signInWithPopup(auth, provider);
+        // On first sign in with provider, this is a signup event.
+        const isNewUser = result.user.metadata.creationTime === result.user.metadata.lastSignInTime;
         await handleSuccessfulAuth(result.user);
+
     } catch (error: any) {
         if (error.code === 'auth/popup-closed-by-user') {
             setLoading(false);
@@ -153,7 +138,6 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   const handleLogout = async () => {
     if (auth) {
       await auth.signOut();
-      await deleteSessionCookie();
       toast({ title: "Logged Out", description: "You have been successfully logged out." });
       router.push('/login');
     }
@@ -162,5 +146,3 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
 
   return { form, onSubmit, loading, handleGoogleSignIn, handleFacebookSignIn, handleLogout };
 };
-
-    
