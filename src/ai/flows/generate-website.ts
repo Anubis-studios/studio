@@ -60,11 +60,11 @@ const generateWebsiteFlow = ai.defineFlow(
         return output!;
       } catch (error: any) {
         attempt++;
-        if (error.message.includes('503') && attempt < maxRetries) {
-          // Wait for 2 seconds before retrying
+        if (attempt < maxRetries) {
+          // Wait for 2 seconds before retrying for any error
           await new Promise(resolve => setTimeout(resolve, 2000));
         } else {
-          // If it's not a 503 error or we've run out of retries, re-throw the error
+          // If we've run out of retries, re-throw the error
           throw error;
         }
       }

@@ -46,12 +46,16 @@ export default function AgentPage() {
       });
     } catch (error: any) {
       console.error('Orchestration Error:', error);
+      let errorMessage = error.message || 'Could not orchestrate the AI agent.';
+      if (error.message.includes('Insufficient credits')) {
+        errorMessage = 'You have insufficient credits to run this command.';
+      }
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
-        description: error.message || 'Could not orchestrate the AI agent.',
+        description: errorMessage,
       });
-      setMessages([...newMessages, { role: 'agent', content: `Sorry, I encountered an error: ${error.message}` }]);
+      setMessages([...newMessages, { role: 'agent', content: `Sorry, I encountered an error: ${errorMessage}` }]);
     } finally {
       setIsLoading(false);
     }

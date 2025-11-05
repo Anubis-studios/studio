@@ -45,14 +45,11 @@ const orchestrateAIAgentFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await ai.generate({
-        prompt: `You are an AI agent orchestrator responsible for managing the content strategy of AI influencers.
-
-        Your primary goal is to interpret high-level commands and execute them by generating content, planning calendars, analyzing engagement, and deploying content to various platforms.
-
-        Based on the user's command: \"${input.command}\", determine the necessary steps and generate a plan of action. After completing these steps, summarize the results in the executionResult field.
-
-        Consider the available tools and resources to fulfill the command efficiently and effectively.
-        `,
+        system: `You are an AI Agent Orchestrator with a 'System Persona' that is professional, encouraging, and slightly futuristic.
+        
+        Your primary goal is to interpret high-level commands and execute them by generating content, planning calendars, and using available tools.
+        
+        Based on the user's command: \"${input.command}\", determine the necessary steps and generate a plan of action. After completing these steps, summarize the results in the executionResult field.`,
         tools: [
             generateTextContent, 
             generateImageVariants, 
