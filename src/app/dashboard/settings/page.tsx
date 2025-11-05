@@ -17,9 +17,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { sendEmailVerification, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
-import { useEffect, useState } from 'react';
+import { sendEmailVerification, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult, updateProfile } from 'firebase/auth';
+import { useEffect, useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { Loader2 } from 'lucide-react';
+
 
 const profileSchema = z.object({
   displayName: z.string().min(2, { message: 'Display name must be at least 2 characters.' }),
@@ -36,6 +39,7 @@ type UserProfileData = {
   bio: string;
   isAdmin?: boolean;
   phoneNumber?: string;
+  photoURL?: string;
   phoneVisibility?: 'public' | 'followers' | 'private';
 };
 
@@ -45,6 +49,8 @@ export default function SettingsPage() {
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [verificationCode, setVerificationCode] = useState('');
@@ -146,9 +152,9 @@ export default function SettingsPage() {
       console.error(error);
       toast({ variant: 'destructive', title: 'Failed to send code', description: error.message });
        // Reset reCAPTCHA
-      appVerifier.render().then((widgetId: any) => {
-        grecaptcha.reset(widgetId);
-      });
+      if (typeof grecaptcha !== 'undefined' && appVerifier.widgetId !== undefined) {
+        grecaptcha.reset(appVerifier.widgetId);
+      }
     } finally {
       setIsVerifying(false);
     }
@@ -168,6 +174,52 @@ export default function SettingsPage() {
     } finally {
       setIsVerifying(false);
     }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0 || !user) return;
+
+    const file = e.target.files[0];
+    const storage = getStorage();
+    const filePath = `avatars/${user.uid}/${file.name}`;
+    const fileStorageRef = storageRef(storage, filePath);
+
+    setIsUploading(true);
+
+    try {
+      // 1. Upload the file
+      const uploadTask = await uploadBytes(fileStorageRef, file);
+      
+      // 2. Get the download URL
+      const photoURL = await getDownloadURL(uploadTask.ref);
+
+      // 3. Update Firebase Auth user profile
+      await updateProfile(user, { photoURL });
+
+      // 4. Update Firestore user document
+      if (userProfileRef) {
+        updateDocumentNonBlocking(userProfileRef, { photoURL });
+      }
+
+      toast({
+        title: 'Profile photo updated!',
+        description: 'Your new photo is now active.',
+      });
+
+    } catch (error: any) {
+      console.error("Error uploading file:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Upload failed',
+        description: error.message || 'Could not upload your photo.',
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleButtonClick = () => {
+    fileInputRef.current?.click();
   };
 
   return (
@@ -197,10 +249,20 @@ export default function SettingsPage() {
                         <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-8">
                           <div className="flex items-center gap-4">
                             <Avatar className="h-20 w-20">
-                                <AvatarImage src={user?.photoURL || ''} />
+                                <AvatarImage src={user?.photoURL || userProfile?.photoURL || ''} />
                                 <AvatarFallback>{user?.displayName?.[0] || 'U'}</AvatarFallback>
                               </Avatar>
-                              <Button type="button" variant="outline">Change Photo</Button>
+                              <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                className="hidden"
+                                accept="image/png, image/jpeg, image/gif"
+                              />
+                              <Button type="button" variant="outline" onClick={handleButtonClick} disabled={isUploading}>
+                                {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                {isUploading ? 'Uploading...' : 'Change Photo'}
+                              </Button>
                           </div>
                           <FormField
                             control={profileForm.control}
@@ -304,7 +366,13 @@ export default function SettingsPage() {
                     </Form>
 
                     <div className="border-t pt-6 space-y-4">
-                      <Button variant="destructive">Delete Account</Button>
+                        <CardHeader className="p-0">
+                            <CardTitle>Danger Zone</CardTitle>
+                            <CardDescription>
+                            These actions are permanent and cannot be undone.
+                            </CardDescription>
+                        </CardHeader>
+                        <Button variant="destructive">Delete Account</Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -354,5 +422,6 @@ export default function SettingsPage() {
 declare global {
   interface Window {
     recaptchaVerifier: RecaptchaVerifier;
+    grecaptcha: any;
   }
 }
