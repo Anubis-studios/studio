@@ -28,6 +28,16 @@ const creditBundles = [
     { name: 'Agency Power', price: '£100.00', credits: 4000, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_4000, features: ['~800 text posts', '~400 images', 'API Access'] },
 ];
 
+const lifetimeBundle = {
+  name: 'Lifetime Unlimited',
+  price: '£500',
+  credits: 'Unlimited',
+  buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_LIFETIME,
+  features: ['Unlimited credits', 'All AI tools', 'Priority support', 'Lifetime access'],
+  featured: true,
+};
+
+
 function CreditsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -47,7 +57,7 @@ function CreditsPage() {
       <div className="flex flex-col h-full">
         <DashboardHeader title="Credits" />
         <main className="flex-1 p-4 md:p-6">
-          <div className="max-w-5xl mx-auto space-y-8">
+          <div className="max-w-7xl mx-auto space-y-8">
             <Card className="bg-card/60 backdrop-blur-xl border-border/30">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
@@ -72,7 +82,7 @@ function CreditsPage() {
                           <CardHeader className="flex-1">
                               <CardTitle>{bundle.name}</CardTitle>
                               <p className="text-3xl font-bold text-primary pt-2">{bundle.price}</p>
-                               <p className="text-sm text-muted-foreground">{bundle.credits} credits</p>
+                               <p className="text-sm text-muted-foreground">{bundle.credits.toLocaleString()} credits</p>
                           </CardHeader>
                           <CardContent className="flex-1 space-y-3">
                              {bundle.features.map(feature => (
@@ -99,6 +109,41 @@ function CreditsPage() {
                   ))}
               </CardContent>
             </Card>
+             <Card className={`bg-card/60 backdrop-blur-xl border-2 border-primary shadow-2xl`}>
+                <CardHeader>
+                    <CardTitle>Lifetime Deal</CardTitle>
+                    <CardDescription>A one-time payment for unlimited access forever.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid md:grid-cols-3 items-center gap-6">
+                        <div className="md:col-span-1">
+                            <p className="text-5xl font-bold text-primary">{lifetimeBundle.price}</p>
+                            <p className="text-muted-foreground">One-time payment</p>
+                        </div>
+                        <div className="md:col-span-2 space-y-3">
+                             {lifetimeBundle.features.map(feature => (
+                                 <div key={feature} className="flex items-center gap-2">
+                                     <CheckCircle className="h-5 w-5 text-green-500" />
+                                     <span className="font-medium">{feature}</span>
+                                 </div>
+                             ))}
+                        </div>
+                    </div>
+                     <div className="mt-6 max-w-xs mx-auto">
+                        {lifetimeBundle.buyButtonId && stripePublishableKey && user ? (
+                            <stripe-buy-button
+                                buy-button-id={lifetimeBundle.buyButtonId}
+                                publishable-key={stripePublishableKey}
+                                client-reference-id={user.uid}
+                            />
+                        ) : (
+                            <div className="text-center text-xs text-muted-foreground p-3 bg-muted rounded-md h-[40px] flex items-center justify-center">
+                                Product not available.
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+             </Card>
           </div>
         </main>
       </div>
