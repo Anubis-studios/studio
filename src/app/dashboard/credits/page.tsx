@@ -27,7 +27,7 @@ declare global {
 }
 
 const creditBundles = [
-    { name: 'Starter Pack', price: '£5.00', credits: 100, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_100, features: ['~20 text posts', '~20 images'] },
+    { name: 'Starter Pack', price: '£5.00', credits: 100, paypalHostedButtonId: 'R79TPYQ9FWVMS', features: ['~20 text posts', '~20 images'] },
     { name: 'Creator Bundle', price: '£20.00', credits: 500, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_500, features: ['~100 text posts', '~50 images'] },
     { name: 'Pro Pack', price: '£50.00', credits: 1500, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_1500, features: ['~300 text posts', '~150 images', 'Priority Access'] },
     { name: 'Agency Power', price: '£100.00', credits: 4000, buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_4000, features: ['~800 text posts', '~400 images', 'API Access'] },
@@ -43,13 +43,16 @@ const lifetimeBundle = {
 };
 
 const PayPalButton = ({ hostedButtonId }: { hostedButtonId: string }) => {
-  const containerId = `paypal-container-${hostedButtonId}`;
+  const containerId = `paypal-container-${hostedButtonId}-${Math.random().toString(36).substring(7)}`;
 
   useEffect(() => {
     if (window.paypal) {
-      window.paypal.HostedButtons({
-        hostedButtonId: hostedButtonId,
-      }).render(`#${containerId}`);
+      // Check if button is already rendered to avoid duplicates on re-renders
+      if (document.getElementById(containerId)?.childElementCount === 0) {
+        window.paypal.HostedButtons({
+          hostedButtonId: hostedButtonId,
+        }).render(`#${containerId}`);
+      }
     }
   }, [hostedButtonId, containerId]);
 
@@ -94,10 +97,10 @@ function CreditsPage() {
             <Card className="bg-card/60 backdrop-blur-xl border-border/30">
               <CardHeader>
                   <CardTitle>Purchase Credits</CardTitle>
-                  <CardDescription>Choose a credit bundle that fits your needs. Payments are processed securely by Stripe.</CardDescription>
+                  <CardDescription>Choose a credit bundle that fits your needs. Payments are processed securely.</CardDescription>
               </CardHeader>
               <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {creditBundles.map((bundle) => (
+                  {creditBundles.map((bundle: any) => (
                       <Card key={bundle.name} className="flex flex-col bg-background/50">
                           <CardHeader className="flex-1">
                               <CardTitle>{bundle.name}</CardTitle>
@@ -105,7 +108,7 @@ function CreditsPage() {
                                <p className="text-sm text-muted-foreground">{bundle.credits.toLocaleString()} credits</p>
                           </CardHeader>
                           <CardContent className="flex-1 space-y-3">
-                             {bundle.features.map(feature => (
+                             {bundle.features.map((feature: string) => (
                                  <div key={feature} className="flex items-center gap-2">
                                      <CheckCircle className="h-4 w-4 text-green-500" />
                                      <span className="text-sm text-muted-foreground">{feature}</span>
@@ -119,6 +122,8 @@ function CreditsPage() {
                                     publishable-key={stripePublishableKey}
                                     client-reference-id={user.uid}
                                 />
+                            ) : bundle.paypalHostedButtonId && user ? (
+                                <PayPalButton hostedButtonId={bundle.paypalHostedButtonId} />
                             ) : (
                                 <div className="text-center text-xs text-muted-foreground p-3 bg-muted rounded-md h-[40px] flex items-center justify-center">
                                     Product not available.
