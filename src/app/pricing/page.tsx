@@ -109,7 +109,7 @@ export default function PricingPage() {
          <div className="mt-20 md:mt-32">
             <h2 className="text-3xl text-center font-headline mb-10">Full Feature Comparison</h2>
             <div className="overflow-x-auto">
-                <table className="w-full max-w-4xl mx-auto border-collapse">
+                <table suppressHydrationWarning className="w-full max-w-4xl mx-auto border-collapse">
                     <thead>
                         <tr className="border-b border-border/30">
                             <th className="text-left p-4 font-semibold">Feature</th>
@@ -148,5 +148,3 @@ export default function PricingPage() {
     </div>
   );
 }
-
-    
