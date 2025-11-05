@@ -37,7 +37,7 @@ const lifetimeBundle = {
   name: 'Lifetime Unlimited',
   price: '£500',
   credits: 'Unlimited',
-  paypalHostedButtonId: 'R79TPYQ9FWVMS',
+  paypalHostedButtonId: 'MUYXF6N87GBCL',
   features: ['Unlimited credits', 'All AI tools', 'Priority support', 'Lifetime access'],
   featured: true,
 };
