@@ -7,6 +7,8 @@ import Script from 'next/script';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Zap, CheckCircle } from 'lucide-react';
 import DashboardHeader from '@/components/dashboard-header';
+import React, { useEffect } from 'react';
+
 
 // This is necessary to make TypeScript and React understand the custom stripe-buy-button element.
 declare global {
@@ -18,6 +20,9 @@ declare global {
         'client-reference-id'?: string;
       };
     }
+  }
+  interface Window {
+    paypal?: any;
   }
 }
 
@@ -32,9 +37,23 @@ const lifetimeBundle = {
   name: 'Lifetime Unlimited',
   price: '£500',
   credits: 'Unlimited',
-  buyButtonId: process.env.NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_LIFETIME,
+  paypalHostedButtonId: 'R79TPYQ9FWVMS',
   features: ['Unlimited credits', 'All AI tools', 'Priority support', 'Lifetime access'],
   featured: true,
+};
+
+const PayPalButton = ({ hostedButtonId }: { hostedButtonId: string }) => {
+  const containerId = `paypal-container-${hostedButtonId}`;
+
+  useEffect(() => {
+    if (window.paypal) {
+      window.paypal.HostedButtons({
+        hostedButtonId: hostedButtonId,
+      }).render(`#${containerId}`);
+    }
+  }, [hostedButtonId, containerId]);
+
+  return <div id={containerId} />;
 };
 
 
@@ -54,6 +73,7 @@ function CreditsPage() {
   return (
     <>
       <Script src="https://js.stripe.com/v3/buy-button.js" async />
+      <Script src="https://www.paypal.com/sdk/js?client-id=BAAsWJ0IgygB12cighdNO-5hjNVkvisCRILAQqu4a-3j_D6n6p20hfMVvMfBHN8t5dPpqI3sJwN3hJmqQw&components=hosted-buttons&disable-funding=venmo&currency=GBP" />
       <div className="flex flex-col h-full">
         <DashboardHeader title="Credits" />
         <main className="flex-1 p-4 md:p-6">
@@ -130,12 +150,8 @@ function CreditsPage() {
                         </div>
                     </div>
                      <div className="mt-6 max-w-xs mx-auto">
-                        {lifetimeBundle.buyButtonId && stripePublishableKey && user ? (
-                            <stripe-buy-button
-                                buy-button-id={lifetimeBundle.buyButtonId}
-                                publishable-key={stripePublishableKey}
-                                client-reference-id={user.uid}
-                            />
+                        {lifetimeBundle.paypalHostedButtonId && user ? (
+                            <PayPalButton hostedButtonId={lifetimeBundle.paypalHostedButtonId} />
                         ) : (
                             <div className="text-center text-xs text-muted-foreground p-3 bg-muted rounded-md h-[40px] flex items-center justify-center">
                                 Product not available.
