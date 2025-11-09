@@ -9,7 +9,7 @@ export default function Footer() {
   const pathname = usePathname();
 
   // Hide footer on dashboard pages
-  if (pathname.startsWith('/dashboard')) {
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/version')) {
     return null;
   }
 
@@ -45,6 +45,7 @@ export default function Footer() {
               <li><Link href="/about" className="text-base text-foreground hover:text-primary">About Us</Link></li>
               <li><Link href="/contact" className="text-base text-foreground hover:text-primary">Contact</Link></li>
                <li><Link href="#" className="text-base text-foreground hover:text-primary">Blog</Link></li>
+               <li><Link href="/version" className="text-base text-foreground hover:text-primary">App Version</Link></li>
             </ul>
           </div>
           <div>
@@ -63,5 +64,3 @@ export default function Footer() {
     </footer>
   );
 }
-
-    
