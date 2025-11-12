@@ -11,6 +11,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   User,
+  getAuth,
 } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -70,6 +71,16 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
       
       await setDoc(userProfileRef, userProfileData, { merge: true });
     }
+
+    const idToken = await user.getIdToken();
+
+    // Create session cookie via API route
+    await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+    });
+
 
     toast({ title: isLogin ? 'Login Successful' : 'Signup Successful', description: 'Welcome!' });
     router.push('/dashboard');
@@ -138,13 +149,13 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
 
   const handleGoogleSignIn = () => {
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({});
     handleProviderSignIn(provider);
   };
   
   const handleLogout = async () => {
     if (auth) {
       await auth.signOut();
+       await fetch('/api/auth/session', { method: 'DELETE' });
       toast({ title: "Logged Out", description: "You have been successfully logged out." });
       router.push('/login');
     }

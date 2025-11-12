@@ -58,5 +58,3 @@ export async function DELETE() {
   cookies().delete('__session');
   return NextResponse.json({ status: 'success' });
 }
-
-    
