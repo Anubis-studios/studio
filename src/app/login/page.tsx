@@ -7,9 +7,54 @@ import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/icons';
 import { useAuthentication } from '@/hooks/useAuth';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useEffect } from 'react';
+import { getRedirectResult } from 'firebase/auth';
+import { useAuth } from '@/firebase';
+import { Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
-  const { form, onSubmit, loading, handleGoogleSignIn } = useAuthentication();
+  const { form, onSubmit, loading, handleGoogleSignIn, handleSuccessfulAuth, setLoading } = useAuthentication();
+  const auth = useAuth();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (!auth) return;
+
+    setLoading(true);
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          // This is the successfully redirected user.
+          handleSuccessfulAuth(result.user);
+        } else {
+          // This is a regular page load.
+          setLoading(false);
+        }
+      })
+      .catch((error) => {
+        console.error('Error getting redirect result:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Sign-In Failed',
+          description: 'Could not complete sign-in after redirect. ' + error.message,
+        });
+        setLoading(false);
+      });
+  }, [auth, handleSuccessfulAuth, setLoading, toast]);
+
+
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-muted-foreground">Completing sign-in...</p>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
     <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center p-4">

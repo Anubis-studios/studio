@@ -12,6 +12,7 @@ import {
   signInWithPopup,
   User,
   getAuth,
+  signInWithRedirect,
 } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -130,20 +131,15 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
         return;
     }
     try {
-        const result = await signInWithPopup(auth, provider);
-        await handleSuccessfulAuth(result.user);
-
+        await signInWithRedirect(auth, provider);
+        // The user is redirected, so the code below will not execute in the same flow.
+        // The result must be handled on the page the user is redirected back to.
     } catch (error: any) {
-        if (error.code === 'auth/popup-closed-by-user') {
-            setLoading(false);
-            return;
-        }
         toast({
             variant: "destructive",
             title: "Sign-In Failed",
             description: error.message,
         });
-    } finally {
         setLoading(false);
     }
   }
@@ -164,5 +160,5 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   };
 
 
-  return { form, onSubmit, loading, handleGoogleSignIn, handleLogout };
+  return { form, onSubmit, loading, handleGoogleSignIn, handleLogout, handleSuccessfulAuth, setLoading };
 };
