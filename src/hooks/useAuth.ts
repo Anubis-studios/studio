@@ -51,7 +51,7 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   // Helper function to create user profile and session
   const handleSuccessfulAuth = async (user: User, username?: string) => {
     // Create user profile in Firestore on signup
-    if (!isLogin && firestore) {
+    if ((!isLogin || (user.metadata.creationTime === user.metadata.lastSignInTime)) && firestore) {
       const userProfileRef = doc(firestore, 'users', user.uid);
       
       const userProfileData: any = {
@@ -119,8 +119,6 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     }
     try {
         const result = await signInWithPopup(auth, provider);
-        // On first sign in with provider, this is a signup event.
-        const isNewUser = result.user.metadata.creationTime === result.user.metadata.lastSignInTime;
         await handleSuccessfulAuth(result.user);
 
     } catch (error: any) {
