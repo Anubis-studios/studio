@@ -51,7 +51,7 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
 
   // Helper function to create user profile and session
   const handleSuccessfulAuth = async (user: User, username?: string) => {
-    // Create user profile in Firestore on signup
+    // Create user profile in Firestore on signup or first login
     if ((!isLogin || (user.metadata.creationTime === user.metadata.lastSignInTime)) && firestore) {
       const userProfileRef = doc(firestore, 'users', user.uid);
       
@@ -84,6 +84,7 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
 
     toast({ title: isLogin ? 'Login Successful' : 'Signup Successful', description: 'Welcome!' });
     router.push('/dashboard');
+    router.refresh(); // Force a refresh to ensure server components get the new auth state
   }
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
@@ -158,6 +159,7 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
        await fetch('/api/auth/session', { method: 'DELETE' });
       toast({ title: "Logged Out", description: "You have been successfully logged out." });
       router.push('/login');
+       router.refresh();
     }
   };
 
