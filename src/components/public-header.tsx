@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Icons } from './icons';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
-import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from './ui/sheet';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import { useUser } from '@/firebase';
@@ -78,6 +78,10 @@ export default function PublicHeader() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Mobile Navigation Menu</SheetTitle>
+                  <SheetDescription>A list of primary navigation links for the Creator Surge A.I. website.</SheetDescription>
+                </SheetHeader>
                 <Link href="/" className="mr-6 flex items-center space-x-2 mb-8">
                   <Icons.logo className="h-6 w-6 text-primary" />
                   <span className="font-bold">Creator Surge A.I</span>
@@ -102,5 +106,3 @@ export default function PublicHeader() {
     </header>
   );
 }
-
-    
