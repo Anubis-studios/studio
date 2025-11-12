@@ -138,7 +138,15 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     }
   }
 
-  const handleGoogleSignIn = () => handleProviderSignIn(new GoogleAuthProvider());
+  const handleGoogleSignIn = () => {
+    const provider = new GoogleAuthProvider();
+    provider.addScope('profile');
+    provider.addScope('email');
+    provider.setCustomParameters({
+      'login_hint': 'user@example.com'
+    });
+    handleProviderSignIn(provider);
+  };
   
   const handleLogout = async () => {
     if (auth) {
