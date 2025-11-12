@@ -138,6 +138,7 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
 
   const handleGoogleSignIn = () => {
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({});
     handleProviderSignIn(provider);
   };
   
