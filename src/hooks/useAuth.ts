@@ -9,7 +9,6 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
-  FacebookAuthProvider,
   signInWithPopup,
   User,
 } from 'firebase/auth';
@@ -107,7 +106,7 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
     }
   };
 
-  const handleProviderSignIn = async (provider: GoogleAuthProvider | FacebookAuthProvider) => {
+  const handleProviderSignIn = async (provider: GoogleAuthProvider) => {
       setLoading(true);
        if (!auth) {
         toast({
@@ -140,7 +139,6 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   }
 
   const handleGoogleSignIn = () => handleProviderSignIn(new GoogleAuthProvider());
-  const handleFacebookSignIn = () => handleProviderSignIn(new FacebookAuthProvider());
   
   const handleLogout = async () => {
     if (auth) {
@@ -151,5 +149,5 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
   };
 
 
-  return { form, onSubmit, loading, handleGoogleSignIn, handleFacebookSignIn, handleLogout };
+  return { form, onSubmit, loading, handleGoogleSignIn, handleLogout };
 };

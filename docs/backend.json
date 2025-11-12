@@ -212,8 +212,7 @@
       "password",
       "anonymous",
       "google.com",
-      "phone",
-      "facebook.com"
+      "phone"
     ]
   },
   "firestore": {

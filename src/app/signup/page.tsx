@@ -9,7 +9,7 @@ import { useAuthentication } from '@/hooks/useAuth';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 export default function SignupPage() {
-  const { form, onSubmit, loading, handleGoogleSignIn, handleFacebookSignIn } = useAuthentication({ isLogin: false });
+  const { form, onSubmit, loading, handleGoogleSignIn } = useAuthentication({ isLogin: false });
 
   return (
     <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center p-4">
@@ -76,14 +76,10 @@ export default function SignupPage() {
               <span className="bg-card px-2 text-muted-foreground">Or sign up with</span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2">
             <Button variant="outline" onClick={handleGoogleSignIn} disabled={loading}>
               <Icons.google className="mr-2 h-4 w-4" />
               Google
-            </Button>
-            <Button variant="outline" onClick={handleFacebookSignIn} disabled={loading}>
-              <Icons.facebook className="mr-2 h-4 w-4" />
-              Facebook
             </Button>
           </div>
           <div className="mt-4 text-center text-sm">
