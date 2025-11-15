@@ -8,6 +8,7 @@ import { Loader2, Lock } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 interface PaywallProps {
   children: React.ReactNode;
@@ -16,16 +17,20 @@ interface PaywallProps {
 const Paywall: React.FC<PaywallProps> = ({ children }) => {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const searchParams = useSearchParams();
+  const isBypass = searchParams.get('bypass') === 'true';
 
   const userProfileRef = useMemoFirebase(() => {
-    if (!firestore || !user?.uid) return null;
+    if (isBypass || !firestore || !user?.uid) return null; // Don't fetch if bypassing
     return doc(firestore, 'users', user.uid);
-  }, [firestore, user?.uid]);
+  }, [firestore, user?.uid, isBypass]);
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<{ credits: number }>(userProfileRef);
 
-  const isLoading = isUserLoading || isProfileLoading;
-  const hasPurchased = userProfile && userProfile.credits > 0;
+  const isLoading = isUserLoading || (isProfileLoading && !isBypass);
+  
+  // Always allow access if bypass is active
+  const hasPurchased = isBypass || (userProfile && userProfile.credits > 0);
 
   if (isLoading) {
     return (
