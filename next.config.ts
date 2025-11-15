@@ -7,10 +7,10 @@ const nextConfig: NextConfig = {
     // Cross-origin issues in dev are handled by Next.js automatically in most environments.
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: false,
   },
   images: {
     remotePatterns: [
