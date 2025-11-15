@@ -51,6 +51,9 @@ export default function PublicHeader() {
 
         <div className="flex flex-1 items-center justify-end space-x-4">
           <nav className="flex items-center space-x-2">
+             <Button variant="destructive" asChild>
+              <Link href="/dashboard?bypass=true">Bypass Login (Dev)</Link>
+            </Button>
             {!isUserLoading && (
               <>
                 {user ? (

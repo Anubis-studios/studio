@@ -6,6 +6,7 @@ import { Firestore } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
+import { useSearchParams } from 'next/navigation';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -172,12 +173,33 @@ export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T | 
   return memoized;
 }
 
+const mockUser = {
+  uid: 'mock-user-uid',
+  email: 'dev@example.com',
+  displayName: 'Bypass User',
+  photoURL: 'https://picsum.photos/seed/user/100/100',
+  emailVerified: true,
+  isAnonymous: false,
+  metadata: {},
+  providerData: [],
+  // Add other methods as needed, mocking their return values
+  getIdToken: async () => 'mock-id-token',
+} as unknown as User;
+
+
 /**
  * Hook specifically for accessing the authenticated user's state.
  * This provides the User object, loading status, and any auth errors.
  * @returns {UserHookResult} Object with user, isUserLoading, userError.
  */
-export const useUser = (): UserHookResult => { // Renamed from useAuthUser
+export const useUser = (): UserHookResult => {
+  const searchParams = useSearchParams();
+  const bypass = searchParams.get('bypass');
   const { user, isUserLoading, userError } = useFirebase(); // Leverages the main hook
+
+  if (bypass === 'true') {
+    return { user: mockUser, isUserLoading: false, userError: null };
+  }
+
   return { user, isUserLoading, userError };
 };
