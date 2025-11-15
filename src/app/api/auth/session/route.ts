@@ -8,8 +8,10 @@ const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
   : undefined;
 
 function getFirebaseAdminApp(): App {
-  if (getApps().length > 0 && getApps().some(app => app.name === 'session-auth')) {
-    return getApps().find(app => app.name === 'session-auth')!;
+  const appName = 'session-auth';
+  const existingApp = getApps().find(app => app.name === appName);
+  if (existingApp) {
+    return existingApp;
   }
   
   if (!serviceAccount) {
@@ -18,7 +20,7 @@ function getFirebaseAdminApp(): App {
 
   return initializeApp({
     credential: cert(serviceAccount),
-  }, 'session-auth');
+  }, appName);
 }
 
 // Handles session cookie creation on login/signup
