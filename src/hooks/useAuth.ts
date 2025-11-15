@@ -135,10 +135,14 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
         // The user is redirected, so the code below will not execute in the same flow.
         // The result must be handled on the page the user is redirected back to.
     } catch (error: any) {
+        let description = error.message;
+        if (error.code === 'auth/unauthorized-domain') {
+          description = 'This domain is not authorized for authentication. Please add it to your Firebase project settings in the console.';
+        }
         toast({
             variant: "destructive",
             title: "Sign-In Failed",
-            description: error.message,
+            description: description,
         });
         setLoading(false);
     }
@@ -146,6 +150,7 @@ export const useAuthentication = ({ isLogin = true }: UseAuthProps = {}) => {
 
   const handleGoogleSignIn = () => {
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     handleProviderSignIn(provider);
   };
   
