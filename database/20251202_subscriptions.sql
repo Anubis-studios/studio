@@ -1,0 +1,1 @@
+CREATE TABLE subscriptions(id UUID PRIMARY KEY, user_id UUID, tier TEXT);
